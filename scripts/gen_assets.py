@@ -65,10 +65,10 @@ def draw_sun(angle_deg):
     # フレームごとに角度を変えて直接描画する（ラスター回転だとボケ量が角度で変わり拡縮して見えるため）。
     im, d = new(34, 34)
     cx, cy = 17, 17
-    core = 10.0   # 大きな中心円（原作は丸が主役）
-    tip = 15.0    # 光線の先端半径（短め）
-    base_r = 8.0  # 光線の根本半径（中心円に食い込ませて一体化）
-    half = 2.6    # 光線根本の半幅（短く小さい三角光線）
+    core = 9.0    # 中心のベタ丸
+    base_r = 11.0 # 光線の根本半径（丸の外側に少し間を空けて分離）
+    tip = 15.5    # 光線の先端半径
+    half = 2.4    # 光線根本の半幅（短く小さい三角光線）
     for k in range(8):
         a = math.radians(k * 45 + angle_deg)
         pa = a + math.pi / 2
@@ -85,8 +85,9 @@ def draw_moon(angle_deg):
     # くり抜き円をフレームごとに中心まわりに回して回転させる（ラスター回転のボケ脈動を避ける）。
     im, d = new(34, 34)
     cx, cy = 17, 17
-    # 満月(rO)に丸い穴(rC)を少しだけずらして開ける＝太いほぼ閉じたリング（原作の月）。
-    rO, rC, off = 13.0, 8.0, 3.0
+    # 満月(rO)に丸い穴(rC)をずらして開ける。穴が外周を突き破る量だけ開口（角の隙間）ができる。
+    # off+rC>rO で開口が生まれ、belly=rO-(rC-off) が太さ。原作=太い横腹＋開いた角の三日月。
+    rO, rC, off = 13.0, 9.0, 6.0
     d.ellipse([cx - rO, cy - rO, cx + rO, cy + rO], fill=230)
     a = math.radians(angle_deg)
     ccx, ccy = cx + off * math.cos(a), cy + off * math.sin(a)
