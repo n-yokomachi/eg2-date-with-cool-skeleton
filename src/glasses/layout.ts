@@ -10,11 +10,13 @@ import {
 
 // テキスト（id: 1..8）
 // 行高(27px)未満だとテキストが折り返し/溢れてスクロールバーが出るため、全テキストは height>=28 にする。
-export const reelLabel = new TextContainerProperty({ xPosition: 22, yPosition: 0, width: 200, height: 30, borderWidth: 0, paddingLength: 0, containerID: 1, containerName: 'reel', isEventCapture: 0, content: '' })
+// y は曜日(day)と縦中心を合わせる（day と同じ y）。
+export const reelLabel = new TextContainerProperty({ xPosition: 22, yPosition: 7, width: 200, height: 30, borderWidth: 0, paddingLength: 0, containerID: 1, containerName: 'reel', isEventCapture: 0, content: '' })
 // 進捗バー: 枠＋フィルを画像で描く（テキストの█だとフォントのベアリングで上下に隙間が出るため）。
 // 原作準拠: 「つりあげろ」文字(x6)より少しインデントして開始・短く・低く。画像サイズは barfill PNG と一致。
 export const barImg = new ImageContainerProperty({ xPosition: 32, yPosition: 36, width: 104, height: 20, containerID: 8, containerName: 'bar' })
-export const dayLabelC = new TextContainerProperty({ xPosition: 250, yPosition: 4, width: 120, height: 30, borderWidth: 0, paddingLength: 0, containerID: 2, containerName: 'day', isEventCapture: 0, content: '' })
+// y=7: 天気アイコン(weather y4 h34, 中心≈20.5)と縦中心を合わせる（曜日が少し下がる）。
+export const dayLabelC = new TextContainerProperty({ xPosition: 250, yPosition: 7, width: 120, height: 30, borderWidth: 0, paddingLength: 0, containerID: 2, containerName: 'day', isEventCapture: 0, content: '' })
 export const popLabel = new TextContainerProperty({ xPosition: 6, yPosition: 68, width: 180, height: 30, borderWidth: 0, paddingLength: 0, containerID: 3, containerName: 'pop', isEventCapture: 0, content: '' })
 export const eggLabel = new TextContainerProperty({ xPosition: 36, yPosition: 176, width: 120, height: 30, borderWidth: 0, paddingLength: 0, containerID: 4, containerName: 'egg', isEventCapture: 0, content: '' })
 export const crimeLabel = new TextContainerProperty({ xPosition: 372, yPosition: 170, width: 110, height: 30, borderWidth: 0, paddingLength: 0, containerID: 5, containerName: 'crime', isEventCapture: 0, content: '' })
