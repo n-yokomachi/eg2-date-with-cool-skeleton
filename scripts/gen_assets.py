@@ -65,10 +65,10 @@ def draw_sun(angle_deg):
     # フレームごとに角度を変えて直接描画する（ラスター回転だとボケ量が角度で変わり拡縮して見えるため）。
     im, d = new(34, 34)
     cx, cy = 17, 17
-    core = 6.5    # 中心円の半径
-    tip = 15.5    # 光線の先端半径
-    base_r = 8.0  # 光線の根本半径
-    half = 3.0    # 光線根本の半幅
+    core = 10.0   # 大きな中心円（原作は丸が主役）
+    tip = 15.0    # 光線の先端半径（短め）
+    base_r = 8.0  # 光線の根本半径（中心円に食い込ませて一体化）
+    half = 2.6    # 光線根本の半幅（短く小さい三角光線）
     for k in range(8):
         a = math.radians(k * 45 + angle_deg)
         pa = a + math.pi / 2
@@ -80,25 +80,30 @@ def draw_sun(angle_deg):
     d.ellipse([cx - core, cy - core, cx + core, cy + core], fill=230)
     return im
 
-def base_moon():
-    # くっきりした三日月: 大きな円から少し右にずらした円をくり抜く
+def draw_moon(angle_deg):
+    # 太い三日月: 大きな満月(rO)に少しずらした丸(rC)をくり抜く（満月に穴が空いた原作風）。
+    # くり抜き円をフレームごとに中心まわりに回して回転させる（ラスター回転のボケ脈動を避ける）。
     im, d = new(34, 34)
-    d.ellipse([5, 5, 29, 29], fill=230)           # 中心の満月
-    d.ellipse([11, 2, 35, 26], fill=0)            # 右上をくり抜いて三日月
+    cx, cy = 17, 17
+    # 満月(rO)に丸い穴(rC)を少しだけずらして開ける＝太いほぼ閉じたリング（原作の月）。
+    rO, rC, off = 13.0, 8.0, 3.0
+    d.ellipse([cx - rO, cy - rO, cx + rO, cy + rO], fill=230)
+    a = math.radians(angle_deg)
+    ccx, ccy = cx + off * math.cos(a), cy + off * math.sin(a)
+    d.ellipse([ccx - rC, ccy - rC, ccx + rC, ccy + rC], fill=0)
     return im
 
 # 太陽: 光線は 8 本=周期 45°。WEATHER_FRAMES で 45° 直接描画して回せば滑らかに回り継ぎ目なくループ。
 for i in range(WEATHER_FRAMES):
     fr = draw_sun(i * (45.0 / WEATHER_FRAMES))
     fr.filename = f'sun_{i}.png'; W(fr)
-# 三日月: WEATHER_FRAMES で 360° 一周。
-moon = base_moon()
+# 三日月: WEATHER_FRAMES で 360° 一周（くり抜き円を回す）。
 for i in range(WEATHER_FRAMES):
-    fr = moon.rotate(i * (360.0 / WEATHER_FRAMES), resample=Image.BILINEAR, fillcolor=0)
+    fr = draw_moon(i * (360.0 / WEATHER_FRAMES))
     fr.filename = f'moon_{i}.png'; W(fr)
 # 初期表示用の静止フレーム別名（frame 0）。
 draw_sun(0).save(os.path.join(OUT, 'sun.png'))
-base_moon().save(os.path.join(OUT, 'moon.png'))
+draw_moon(0).save(os.path.join(OUT, 'moon.png'))
 
 # --- EGG ドット (静止・小) ---
 im, d = new(20, 20)
