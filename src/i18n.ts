@@ -15,7 +15,7 @@ export const STRINGS: Record<Lang, Strings> = {
     reelItIn: 'REEL IT IN!',
     population: 'POPULATION',
     egg: 'EGG',
-    crime: '\n        CRIME',
+    crime: '\n    CRIME',
     dayNames: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
     intro: ['DATING START!'],
     comments: [
@@ -80,7 +80,7 @@ export interface UiStrings {
 }
 export const UI: Record<Lang, UiStrings> = {
   en: {
-    title: 'Date with a Cool Skeleton',
+    title: 'Date with a Cool Skeleton 🦴',
     status: 'A joke app — an UNDERTALE-inspired parody. Put on your glasses and a parody date-screen HUD (population, crime rate, radar…) appears over whoever you\'re looking at.',
     language: 'Language',
     dialogue: 'Dialogue',

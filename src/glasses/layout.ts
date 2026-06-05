@@ -19,8 +19,9 @@ export const dayLabelC = new TextContainerProperty({ xPosition: 286, yPosition: 
 export const popLabel = new TextContainerProperty({ xPosition: 6, yPosition: 68, width: 180, height: 30, borderWidth: 0, paddingLength: 0, containerID: 3, containerName: 'pop', isEventCapture: 0, content: '' })
 // 日本語は「はんざい／りつ」の2行。右寄せ(箱に寄せる)＆下寄せにするため、幅を文字幅程度にし下側に配置。
 // 右寄せ: 文字列側に全角空白を入れて行を右に寄せる（コンテナは左/上揃えのため）。
-// 幅をはんざい実幅(約75px)に詰めて、箱(x512)との間に程よい隙間(約10px)を空ける。
-export const crimeLabel = new TextContainerProperty({ xPosition: 425, yPosition: 173, width: 80, height: 56, borderWidth: 0, paddingLength: 0, containerID: 5, containerName: 'crime', isEventCapture: 0, content: '' })
+// 幅は折り返し防止のため広め(100)に保ち、x で右寄せを調整（隙間は幅でなく x で決まる）。
+// 左揃えで はんざい(約75px)/EN "        CRIME"(約78px) の右端が箱(x512)の手前 約10px に来る位置。
+export const crimeLabel = new TextContainerProperty({ xPosition: 427, yPosition: 173, width: 100, height: 56, borderWidth: 0, paddingLength: 0, containerID: 5, containerName: 'crime', isEventCapture: 0, content: '' })
 // 下部テキスト枠（導入/ナレーション）— イベントキャプチャはここだけ（退出用）。枠線太め。
 export const bottomBox = new TextContainerProperty({ xPosition: 6, yPosition: 232, width: 564, height: 52, borderWidth: 3, borderColor: 15, borderRadius: 0, paddingLength: 6, containerID: 7, containerName: 'bottom', isEventCapture: 1, content: '' })
 
