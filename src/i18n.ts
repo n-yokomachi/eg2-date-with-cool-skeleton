@@ -81,7 +81,7 @@ export interface UiStrings {
 export const UI: Record<Lang, UiStrings> = {
   en: {
     title: 'Date with a Cool Skeleton',
-    status: 'The date is showing on your glasses.',
+    status: 'A joke app — an UNDERTALE-inspired parody. Put on your glasses and a parody date-screen HUD (population, crime rate, radar…) appears over whoever you\'re looking at.',
     language: 'Language',
     dialogue: 'Dialogue',
     weather: 'Weather (test)',

@@ -9,7 +9,7 @@ export interface PhoneHandlers {
 
 export function mountPhoneUi(initial: Settings, h: PhoneHandlers): void {
   const app = document.querySelector<HTMLDivElement>('#app')!
-  const t = UI[initial.language] // スマホUIも選択言語に追従
+  const t = UI.en // スマホUIは英語固定
   app.innerHTML = `
     <div class="dcs-root">
       <header class="dcs-head">
