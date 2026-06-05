@@ -16,11 +16,12 @@ const txt = (bridge: Bridge, id: number, name: string, content: string) =>
     .catch(() => {})
 
 // REEL IT IN! バー: テキストのブロックゲージ（画像枠を使わず軽量にアニメ）。
-export const BAR_WIDTH = 12
+// █(全角ブロック) で太く・短く。曜日(x250)に被らないよう reel 枠は狭め(layout参照)。
+export const BAR_WIDTH = 8
 let reelLabelText = ''
 function barGauge(level: number): string {
   const n = Math.max(0, Math.min(BAR_WIDTH, level))
-  return '━'.repeat(n) + '─'.repeat(BAR_WIDTH - n)
+  return '█'.repeat(n) + '░'.repeat(BAR_WIDTH - n)
 }
 // reel コンテナ(id1)を「ラベル＋ゲージ」で更新。anim から level だけ変えて呼ぶ。
 export function setBarLevel(bridge: Bridge, level: number): void {

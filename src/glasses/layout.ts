@@ -9,7 +9,7 @@ import {
 
 // テキスト（id: 1..7）
 // reel: ラベル＋下にブロックゲージ（2行）。アニメはこのコンテナのテキスト更新で行う。
-export const reelLabel = new TextContainerProperty({ xPosition: 6, yPosition: 4, width: 240, height: 58, borderWidth: 0, paddingLength: 0, containerID: 1, containerName: 'reel', isEventCapture: 0, content: '' })
+export const reelLabel = new TextContainerProperty({ xPosition: 6, yPosition: 4, width: 200, height: 58, borderWidth: 0, paddingLength: 0, containerID: 1, containerName: 'reel', isEventCapture: 0, content: '' })
 export const dayLabelC = new TextContainerProperty({ xPosition: 250, yPosition: 6, width: 120, height: 28, borderWidth: 0, paddingLength: 0, containerID: 2, containerName: 'day', isEventCapture: 0, content: '' })
 export const popLabel = new TextContainerProperty({ xPosition: 6, yPosition: 60, width: 180, height: 28, borderWidth: 0, paddingLength: 0, containerID: 3, containerName: 'pop', isEventCapture: 0, content: '' })
 export const eggLabel = new TextContainerProperty({ xPosition: 36, yPosition: 176, width: 120, height: 28, borderWidth: 0, paddingLength: 0, containerID: 4, containerName: 'egg', isEventCapture: 0, content: '' })
