@@ -15,7 +15,7 @@ export const reelLabel = new TextContainerProperty({ xPosition: 22, yPosition: 7
 // 原作準拠: 「つりあげろ」文字(x6)より少しインデントして開始・短く・低く。画像サイズは barfill PNG と一致。
 export const barImg = new ImageContainerProperty({ xPosition: 32, yPosition: 36, width: 104, height: 20, containerID: 8, containerName: 'bar' })
 // y=7: 天気アイコン(weather y4 h34, 中心≈20.5)と縦中心を合わせる（曜日が少し下がる）。
-export const dayLabelC = new TextContainerProperty({ xPosition: 250, yPosition: 7, width: 120, height: 30, borderWidth: 0, paddingLength: 0, containerID: 2, containerName: 'day', isEventCapture: 0, content: '' })
+export const dayLabelC = new TextContainerProperty({ xPosition: 286, yPosition: 7, width: 120, height: 30, borderWidth: 0, paddingLength: 0, containerID: 2, containerName: 'day', isEventCapture: 0, content: '' })
 export const popLabel = new TextContainerProperty({ xPosition: 6, yPosition: 68, width: 180, height: 30, borderWidth: 0, paddingLength: 0, containerID: 3, containerName: 'pop', isEventCapture: 0, content: '' })
 // 日本語は「はんざい／りつ」の2行。右寄せ(箱に寄せる)＆下寄せにするため、幅を文字幅程度にし下側に配置。
 // 右寄せ: 文字列側に全角空白を入れて行を右に寄せる（コンテナは左/上揃えのため）。
@@ -24,7 +24,8 @@ export const crimeLabel = new TextContainerProperty({ xPosition: 400, yPosition:
 export const bottomBox = new TextContainerProperty({ xPosition: 6, yPosition: 232, width: 564, height: 52, borderWidth: 3, borderColor: 15, borderRadius: 0, paddingLength: 6, containerID: 7, containerName: 'bottom', isEventCapture: 1, content: '' })
 
 // 画像
-export const weatherImg = new ImageContainerProperty({ xPosition: 214, yPosition: 4, width: 34, height: 34, containerID: 11, containerName: 'weather' })
+// 月/太陽＋曜日のグループを画面中央寄せ（weather + FRI で中心 ≈ 288）。
+export const weatherImg = new ImageContainerProperty({ xPosition: 246, yPosition: 4, width: 34, height: 34, containerID: 11, containerName: 'weather' })
 // レーダー: もっと左・少し上へ。
 export const radarImg = new ImageContainerProperty({ xPosition: 438, yPosition: 18, width: 68, height: 68, containerID: 12, containerName: 'radar' })
 export const popImg = new ImageContainerProperty({ xPosition: 10, yPosition: 100, width: 72, height: 58, containerID: 13, containerName: 'popimg' })

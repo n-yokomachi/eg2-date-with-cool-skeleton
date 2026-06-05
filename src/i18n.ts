@@ -15,7 +15,7 @@ export const STRINGS: Record<Lang, Strings> = {
     reelItIn: 'REEL IT IN!',
     population: 'POPULATION',
     egg: 'EGG',
-    crime: 'CRIME',
+    crime: '        CRIME',
     dayNames: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
     intro: ['DATING START!'],
     comments: [

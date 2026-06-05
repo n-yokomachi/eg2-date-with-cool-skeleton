@@ -1,6 +1,6 @@
 import { waitForEvenAppBridge, OsEventTypeList } from '@evenrealities/even_hub_sdk'
 import { loadSettings, saveSettings } from './storage'
-import { startHud, setBubble } from './glasses/hud'
+import { startHud, startIntro, setBubble } from './glasses/hud'
 import { startAnim, stopAnim } from './glasses/anim'
 import { mountPhoneUi } from './phone/ui'
 import { STRINGS, weatherIsNight } from './i18n'
@@ -21,7 +21,7 @@ let settings: Settings = await loadSettings(stgB)
 
 const nightNow = () => weatherIsNight(settings.weather, new Date())
 
-await startHud(hudB, settings)
+await startIntro(hudB, settings) // 起動アニメ（再描画時は startHud を使用）
 startAnim(animB, nightNow())
 
 // ── セリフ自動表示（ON のとき一定間隔でランダム）──

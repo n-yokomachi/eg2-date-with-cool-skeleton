@@ -27,12 +27,11 @@ for i in range(BAR_FRAMES):
     im.filename = f'barfill_{i}.png'; W(im)
 
 # --- レーダー: 円＋反時計回りの掃引(フェードする扇形の軌跡)＋Annoying Dog ---
-# 犬は掃引が通るたびに光って徐々に消え、出現位置はサイクルごとにランダム。
-# RADAR_N=1周のフレーム数 / CYCLES=犬の位置違いのサイクル数 → 全 RADAR_N*CYCLES フレーム。
+# 犬は一定間隔(POP_PERIOD)で「ポン」と掃引の通過直後の位置に出て、すぐ消える（テンポ良く反復）。
 import random as _rnd
 _rnd.seed(7)
-RADAR_N = 16   # 1周のフレーム数（少なめ＝周回が速い→犬の登場/消滅が頻繁）
-CYCLES = 6     # 犬の位置違いサイクル数
+RADAR_N = 16          # 1周のフレーム数
+TOTAL_RADAR = 48      # LCM(16,6)=48。掃引とポップ周期が綺麗にループ
 RAD_R = 31
 RAD_C = 34
 # Annoying Dog のドット絵（原作レーダー画像から抽出・小さめ, X=白）。
@@ -61,30 +60,33 @@ def stamp_dog(d, ox, oy, bright):
             if c == 'X':
                 d.point((ox + xx, oy + yy), fill=bright)
 
-FADE_DEG = 130  # 掃引通過後この角度ぶん犬がフェード表示
-for cyc in range(CYCLES):
-    # このサイクルの犬の位置（円内のランダム・外寄りにして中心の掃引で隠れにくく）。
-    dr = _rnd.uniform(14, RAD_R - 9)
-    da = _rnd.uniform(0, 360)
-    dcx = RAD_C + dr * math.cos(math.radians(da))
-    dcy = RAD_C + dr * math.sin(math.radians(da))   # PIL座標(y下向き)
-    dog_phi = math.degrees(math.atan2(dcy - RAD_C, dcx - RAD_C)) % 360  # PIL角での犬の方角
-    for f in range(RADAR_N):
-        im, d = new(68, 68)
-        lead = (-f * (360.0 / RADAR_N)) % 360        # 反時計回り(PIL角を減らす)
-        # 軌跡: 先頭(lead)が最も明るく、後ろ(角度が増える側)へフェード
-        TRAIL = 30
-        for t in range(TRAIL, -1, -1):
-            a0 = lead + t * 3.5
-            b = int(200 * (1 - t / TRAIL))
-            if b <= 8: continue
-            d.pieslice([RAD_C - RAD_R, RAD_C - RAD_R, RAD_C + RAD_R, RAD_C + RAD_R], a0, a0 + 5, fill=b)
-        # 犬: 掃引が dog_phi を通過した後フェード表示
-        since = (dog_phi - lead) % 360
-        dog_b = int(255 * max(0.0, 1 - since / FADE_DEG))
+POP_PERIOD = 6   # 何フレームごとに犬がポンと出るか（テンポ）
+FADE_FRAMES = 4  # 出てから消えるまでのフレーム数
+def lead_of(f):
+    return (-(f % RADAR_N) * (360.0 / RADAR_N)) % 360   # 反時計回り
+for gi in range(TOTAL_RADAR):
+    im, d = new(68, 68)
+    lead = lead_of(gi)
+    # 軌跡: 先頭(lead)が最も明るく、後ろ(角度が増える側)へフェード
+    TRAIL = 30
+    for t in range(TRAIL, -1, -1):
+        a0 = lead + t * 3.5
+        b = int(200 * (1 - t / TRAIL))
+        if b <= 8: continue
+        d.pieslice([RAD_C - RAD_R, RAD_C - RAD_R, RAD_C + RAD_R, RAD_C + RAD_R], a0, a0 + 5, fill=b)
+    # 犬: POP_PERIOD ごとに、その時の掃引通過直後の位置へポンと出して FADE_FRAMES で消える
+    pop_idx = gi // POP_PERIOD
+    age = gi - pop_idx * POP_PERIOD
+    if age < FADE_FRAMES:
+        _rnd.seed(100 + pop_idx)
+        rr = _rnd.uniform(10, RAD_R - 9)                       # 半径ランダム（中心寄りすぎない）
+        ang = lead_of(pop_idx * POP_PERIOD) + 14               # 掃引が通り過ぎた直後側
+        dcx = RAD_C + rr * math.cos(math.radians(ang))
+        dcy = RAD_C + rr * math.sin(math.radians(ang))
+        dog_b = int(255 * (1 - age / FADE_FRAMES))
         stamp_dog(d, int(dcx - DOG_W / 2), int(dcy - DOG_H / 2), dog_b)
-        d.ellipse([RAD_C - RAD_R, RAD_C - RAD_R, RAD_C + RAD_R, RAD_C + RAD_R], outline=255)
-        im.filename = f'radar_{cyc * RADAR_N + f}.png'; W(im)
+    d.ellipse([RAD_C - RAD_R, RAD_C - RAD_R, RAD_C + RAD_R, RAD_C + RAD_R], outline=255)
+    im.filename = f'radar_{gi}.png'; W(im)
 
 # --- POPULATION 折れ線: 四辺の枠＋角ばった折れ線(カクカク)を横スクロール (6 frames) ---
 # 原作は曲線でない直線セグメントの山が連なるグラフ。枠は正方形寄り(原作≈1.3)。
