@@ -131,7 +131,7 @@ for i in range(CRIME_FRAMES):
     im, d = new(CR_W, CR_H)
     px = im.load()
     for (bx, by, br, ph) in CRIME_BASE:
-        rr = max(4, round(br + 2 * math.sin(2 * math.pi * i / CRIME_FRAMES + ph)))  # ±2ドットだけ伸縮（控えめ）
+        rr = max(4, round(br + 1 * math.sin(2 * math.pi * i / CRIME_FRAMES + ph)))  # ±1ドットだけ伸縮（ごく控えめ）
         diamond(px, bx, by, rr, 235)
     d.rectangle([0, 0, CR_W - 1, CR_H - 1], outline=255)          # 枠は上から
     im.filename = f'crime_{i}.png'; W(im)
