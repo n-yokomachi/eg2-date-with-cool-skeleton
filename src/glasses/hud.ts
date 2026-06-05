@@ -9,27 +9,41 @@ type Bridge = {
   textContainerUpgrade(u: TextContainerUpgrade): Promise<unknown>
   updateImageRawData: Parameters<typeof sendImage>[0]['updateImageRawData']
 }
+
 const txt = (bridge: Bridge, id: number, name: string, content: string) =>
-  void bridge.textContainerUpgrade(new TextContainerUpgrade({ containerID: id, containerName: name, content: content || ' ' })).catch(() => {})
+  void bridge
+    .textContainerUpgrade(new TextContainerUpgrade({ containerID: id, containerName: name, content: content || ' ' }))
+    .catch(() => {})
+
+// REEL IT IN! バー: テキストのブロックゲージ（画像枠を使わず軽量にアニメ）。
+export const BAR_WIDTH = 12
+let reelLabelText = ''
+function barGauge(level: number): string {
+  const n = Math.max(0, Math.min(BAR_WIDTH, level))
+  return '━'.repeat(n) + '─'.repeat(BAR_WIDTH - n)
+}
+// reel コンテナ(id1)を「ラベル＋ゲージ」で更新。anim から level だけ変えて呼ぶ。
+export function setBarLevel(bridge: Bridge, level: number): void {
+  txt(bridge, 1, 'reel', `${reelLabelText}\n${barGauge(level)}`)
+}
 
 export async function startHud(bridge: Bridge, s: Settings): Promise<void> {
   await bridge.createStartUpPageContainer(new CreateStartUpPageContainer(MAIN_PAYLOAD))
   const L = STRINGS[s.language]
   const now = new Date()
-  // ラベル（静的）
-  txt(bridge, 1, 'reel', L.reelItIn)
+  // テキスト要素
+  reelLabelText = L.reelItIn
+  setBarLevel(bridge, Math.floor(BAR_WIDTH / 2)) // reel = ラベル＋初期ゲージ
   txt(bridge, 3, 'pop', L.population)
-  txt(bridge, 4, 'egg', L.egg)
+  txt(bridge, 4, 'egg', `${L.egg} ●`) // egg はテキストのドット
   txt(bridge, 5, 'crime', L.crime)
   txt(bridge, 2, 'day', dayLabel(s.language, now))
-  // 静止画像（egg・天気）＋ 動く画像の初期フレーム
-  await sendImage(bridge, 16, 'eggimg', 'egg.png')
-  await sendImage(bridge, 12, 'weather', isNight(now) ? 'moon.png' : 'sun.png')
-  await sendImage(bridge, 11, 'bar', 'bar_0.png')
-  await sendImage(bridge, 13, 'radar', 'radar_0.png')
-  await sendImage(bridge, 14, 'popimg', 'pop_0.png')
-  await sendImage(bridge, 15, 'crimeimg', 'crime_0.png')
-  // 起動シーケンス：下部枠に導入文をタイプ表示 → 完了後に通常へ
+  // 画像(4枚): weather(静止) + radar/pop/crime(初期フレーム)
+  await sendImage(bridge, 11, 'weather', isNight(now) ? 'moon.png' : 'sun.png')
+  await sendImage(bridge, 12, 'radar', 'radar_0.png')
+  await sendImage(bridge, 13, 'popimg', 'pop_0.png')
+  await sendImage(bridge, 14, 'crimeimg', 'crime_0.png')
+  // 起動シーケンス：下部枠に導入文をタイプ表示
   await typeIntro(bridge, L.intro)
 }
 
