@@ -25,7 +25,7 @@ const txt = (bridge: Bridge, id: number, name: string, content: string) =>
 // 進捗バー: テキストの部分ブロックで再現（枠は barBox の border）。フォントのベアリングで
 // 上下にわずかな隙間は出るが、画像枠数の都合でテキスト方式にしている。
 export const BAR_MIN = 0.2
-const BAR_CELLS = 7
+const BAR_CELLS = 5
 const PARTIALS = [' ', '▏', '▎', '▍', '▌', '▋', '▊', '▉']
 function barFill(level: number): string {
   const cells = Math.max(0, Math.min(1, level)) * BAR_CELLS

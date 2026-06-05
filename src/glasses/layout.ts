@@ -12,7 +12,7 @@ import {
 // ── テキスト ──
 export const reelLabel = new TextContainerProperty({ xPosition: 22, yPosition: 7, width: 200, height: 30, borderWidth: 0, paddingLength: 0, containerID: 1, containerName: 'reel', isEventCapture: 0, content: '' })
 // 進捗バー: 枠付きコンテナ内を部分ブロック(█等)で塗るテキストゲージ。
-export const barBox = new TextContainerProperty({ xPosition: 32, yPosition: 34, width: 120, height: 30, borderWidth: 1, borderColor: 15, borderRadius: 0, paddingLength: 0, containerID: 8, containerName: 'bar', isEventCapture: 0, content: '' })
+export const barBox = new TextContainerProperty({ xPosition: 32, yPosition: 34, width: 100, height: 30, borderWidth: 1, borderColor: 15, borderRadius: 0, paddingLength: 0, containerID: 8, containerName: 'bar', isEventCapture: 0, content: '' })
 export const dayLabelC = new TextContainerProperty({ xPosition: 286, yPosition: 7, width: 120, height: 30, borderWidth: 0, paddingLength: 0, containerID: 2, containerName: 'day', isEventCapture: 0, content: '' })
 export const popLabel = new TextContainerProperty({ xPosition: 6, yPosition: 68, width: 180, height: 30, borderWidth: 0, paddingLength: 0, containerID: 3, containerName: 'pop', isEventCapture: 0, content: '' })
 // 日本語は「はんざい／りつ」の2行。幅広め(折返し防止)・x で右寄せ（箱 x512 手前 約10px）。
