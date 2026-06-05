@@ -10,17 +10,20 @@ export function mountPhoneUi(initial: Settings, h: PhoneHandlers): void {
   app.innerHTML = `
     <div class="dcs-root">
       <h1 class="dcs-title">Date with a Cool Skeleton</h1>
-      <p class="dcs-status">* The date is showing on your glasses.</p>
-      <section class="dcs-row">
-        <span class="dcs-label">Language / 言語</span>
-        <div class="dcs-seg" id="dcs-lang">
-          <button data-v="ja">日本語</button><button data-v="en">English</button>
+      <p class="dcs-status">The date is showing on your glasses.</p>
+      <section class="dcs-card">
+        <div class="dcs-row">
+          <span class="dcs-label">Language</span>
+          <div class="dcs-seg" id="dcs-lang">
+            <button data-v="ja">日本語</button><button data-v="en">English</button>
+          </div>
         </div>
-      </section>
-      <section class="dcs-row">
-        <span class="dcs-label">Dialogue / セリフ</span>
-        <div class="dcs-seg" id="dcs-dlg">
-          <button data-v="on">ON</button><button data-v="off">OFF</button>
+        <div class="dcs-sep"></div>
+        <div class="dcs-row">
+          <span class="dcs-label">Dialogue</span>
+          <div class="dcs-seg" id="dcs-dlg">
+            <button data-v="on">ON</button><button data-v="off">OFF</button>
+          </div>
         </div>
       </section>
     </div>`
@@ -41,19 +44,36 @@ export function mountPhoneUi(initial: Settings, h: PhoneHandlers): void {
   })
 }
 
+// Even Hub のデザインシステム（公式カラートークン / タイポ）に準拠。
+// グラス緑(#3CFA44)は phone-side では使わない。アクセントはブランドイエロー #FEF991 のみ。
 function injectStyles() {
   const css = `
-  :root{color-scheme:dark}
-  html,body{margin:0;height:100%;background:#0a0f0a;color:#cfe;font:15px/1.5 ui-monospace,Menlo,monospace;touch-action:manipulation}
-  #app{display:flex;height:100%}
-  .dcs-root{width:100%;max-width:640px;margin:0 auto;padding:20px;box-sizing:border-box}
-  .dcs-title{font-size:18px;color:#9fe6a0;letter-spacing:.04em}
-  .dcs-status{color:#7a9}
-  .dcs-row{display:flex;align-items:center;justify-content:space-between;margin:18px 0;gap:12px}
-  .dcs-label{color:#bcd}
-  .dcs-seg{display:flex;border:1px solid rgba(120,220,140,.4);border-radius:6px;overflow:hidden}
-  .dcs-seg button{font:inherit;color:#9fe6a0;background:transparent;border:0;padding:8px 16px;cursor:pointer}
-  .dcs-seg button.on{background:rgba(120,220,140,.22)}
+  :root{
+    --color-text:#232323; --color-text-dim:#7B7B7B; --color-bg:#FFFFFF;
+    --color-surface:#EEEEEE; --color-input-bg:rgba(35,35,35,0.08); --color-accent:#FEF991;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --color-text:#FFFFFF; --color-text-dim:#8A8A8A; --color-bg:#111111;
+      --color-surface:#1A1A1A; --color-input-bg:rgba(255,255,255,0.08); --color-accent:#FEF991;
+    }
+  }
+  html,body{margin:0;height:100%;background:var(--color-bg);color:var(--color-text);
+    font:400 16px/1.5 'FK Grotesk Neue','Source Han Sans',-apple-system,system-ui,'Hiragino Kaku Gothic ProN',sans-serif;
+    letter-spacing:-0.01em; -webkit-text-size-adjust:100%; touch-action:manipulation;}
+  #app{display:block;height:100%}
+  .dcs-root{max-width:640px;margin:0 auto;padding:20px;box-sizing:border-box}
+  .dcs-title{margin:8px 0 4px;font-size:24px;font-weight:600;letter-spacing:-0.02em}
+  .dcs-status{margin:0 0 24px;font-size:13px;color:var(--color-text-dim)}
+  .dcs-card{background:var(--color-surface);border-radius:14px;padding:4px 16px}
+  .dcs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+  .dcs-sep{height:1px;background:var(--color-input-bg)}
+  .dcs-label{font-size:16px}
+  .dcs-seg{display:flex;background:var(--color-input-bg);border-radius:10px;padding:3px}
+  .dcs-seg button{font:inherit;font-size:15px;color:var(--color-text);background:transparent;border:0;
+    padding:7px 16px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .dcs-seg button.on{background:var(--color-accent);color:#232323;font-weight:600}
   `
   const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s)
 }

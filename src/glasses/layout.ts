@@ -14,7 +14,7 @@ export const dayLabelC = new TextContainerProperty({ xPosition: 250, yPosition: 
 export const popLabel = new TextContainerProperty({ xPosition: 6, yPosition: 60, width: 180, height: 28, borderWidth: 0, paddingLength: 0, containerID: 3, containerName: 'pop', isEventCapture: 0, content: '' })
 export const eggLabel = new TextContainerProperty({ xPosition: 36, yPosition: 176, width: 120, height: 28, borderWidth: 0, paddingLength: 0, containerID: 4, containerName: 'egg', isEventCapture: 0, content: '' })
 export const crimeLabel = new TextContainerProperty({ xPosition: 372, yPosition: 172, width: 110, height: 28, borderWidth: 0, paddingLength: 0, containerID: 5, containerName: 'crime', isEventCapture: 0, content: '' })
-export const bubble = new TextContainerProperty({ xPosition: 360, yPosition: 70, width: 208, height: 92, borderWidth: 1, borderColor: 15, borderRadius: 0, paddingLength: 6, containerID: 6, containerName: 'bubble', isEventCapture: 0, content: '' })
+export const bubble = new TextContainerProperty({ xPosition: 360, yPosition: 70, width: 208, height: 92, borderWidth: 1, borderColor: 15, borderRadius: 0, paddingLength: 2, containerID: 6, containerName: 'bubble', isEventCapture: 0, content: '' })
 // 下部テキスト枠（導入/ナレーション）— イベントキャプチャはここだけ（退出用）
 export const bottomBox = new TextContainerProperty({ xPosition: 6, yPosition: 232, width: 564, height: 52, borderWidth: 1, borderColor: 15, borderRadius: 0, paddingLength: 6, containerID: 7, containerName: 'bottom', isEventCapture: 1, content: '' })
 

@@ -43,8 +43,9 @@ export async function startHud(bridge: Bridge, s: Settings): Promise<void> {
   await sendImage(bridge, 12, 'radar', 'radar_0.png')
   await sendImage(bridge, 13, 'popimg', 'pop_0.png')
   await sendImage(bridge, 14, 'crimeimg', 'crime_0.png')
-  // 起動シーケンス：下部枠に導入文をタイプ表示
+  // 起動シーケンス：下部枠に導入文をタイプ表示 → 完了後にクリア（原作の空テキスト枠に戻す）
   await typeIntro(bridge, L.intro)
+  setBottom(bridge, ' ')
 }
 
 async function typeIntro(bridge: Bridge, lines: string[]): Promise<void> {
