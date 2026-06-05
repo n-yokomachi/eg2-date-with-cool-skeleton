@@ -3,34 +3,43 @@ import { setBarFill } from './hud'
 
 type AnimBridge = Parameters<typeof setBarFill>[0] & Parameters<typeof sendImage>[0]
 
-// 動かす画像メーター（egg・曜日・weather は静止）。
+// ローテーションで動かす画像メーター（egg・曜日は静止）。weather は別枠で毎 image-tick 回転。
 const IMG = [
   { id: 12, name: 'radar', count: 8, file: (i: number) => `radar_${i}.png` },
   { id: 13, name: 'popimg', count: 6, file: (i: number) => `pop_${i}.png` },
   { id: 14, name: 'crimeimg', count: 6, file: (i: number) => `crime_${i}.png` },
 ]
+const WEATHER_FRAMES = 8
 
 let timer: ReturnType<typeof setInterval> | null = null
 
 // バーは毎 tick 細かく更新して滑らかに（テキスト＝軽量）。
-// 画像は BLE 帯域を食うので 2 tick に1枚ずつローテーション（スタッガー）。
-// tickMs / STEP は実機で調整可。
-export function startAnim(bridge: AnimBridge, tickMs = 160): void {
+// 画像は BLE 帯域を食うので image-tick(2 tick ごと)で更新:
+//   - weather(太陽/三日月) を 1 frame 回転（原作のように回す）
+//   - radar/pop/crime は round-robin で 1 枚ずつ
+// night: 天気アイコンが夜(三日月)か。tickMs/STEP は実機で調整可。
+export function startAnim(bridge: AnimBridge, night: boolean, tickMs = 160): void {
   stopAnim()
   const phase = IMG.map(() => 0)
   let level = 0.5
   let dir = 1
   let imgCur = 0
+  let weatherFrame = 0
   let tick = 0
   const STEP = 0.05
   const MIN = 0.2 // 最小は20%まで（空にはしない）
+  const set = night ? (i: number) => `moon_${i}.png` : (i: number) => `sun_${i}.png`
   timer = setInterval(() => {
     // 進捗バー: 滑らかに上下（MIN..1.0 の範囲で往復）
     level += dir * STEP
     if (level >= 1) { level = 1; dir = -1 } else if (level <= MIN) { level = MIN; dir = 1 }
     setBarFill(bridge, level)
-    // 画像メーター: 2 tick ごとに1枚進める（ローテーション）
+    // 画像更新は 2 tick ごと（image-tick）
     if (tick % 2 === 0) {
+      // 天気アイコンを 1 frame 回転
+      weatherFrame = (weatherFrame + 1) % WEATHER_FRAMES
+      void sendImage(bridge, 11, 'weather', set(weatherFrame))
+      // メーター類は round-robin で 1 枚ずつ
       const f = IMG[imgCur]
       phase[imgCur] = (phase[imgCur] + 1) % f.count
       void sendImage(bridge, f.id, f.name, f.file(phase[imgCur]))

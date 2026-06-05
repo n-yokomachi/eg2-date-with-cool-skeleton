@@ -1,4 +1,4 @@
-import type { Lang } from './settings'
+import type { Lang, WeatherMode } from './settings'
 
 export interface Strings {
   reelItIn: string
@@ -66,19 +66,31 @@ export function isNight(date: Date): boolean {
   return h < 6 || h >= 18
 }
 
+// 天気アイコンが夜(三日月)か判定。auto は現在時刻、day/night は固定（テスト用）。
+export function weatherIsNight(mode: WeatherMode, date: Date): boolean {
+  return mode === 'auto' ? isNight(date) : mode === 'night'
+}
+
 // スマホ側アプリ画面の文字列（選択言語に追従）。
-export interface UiStrings { title: string; status: string; language: string; dialogue: string }
+export interface UiStrings {
+  title: string; status: string; language: string; dialogue: string
+  weather: string; weatherAuto: string; weatherDay: string; weatherNight: string
+}
 export const UI: Record<Lang, UiStrings> = {
   en: {
     title: 'Date with a Cool Skeleton',
     status: 'The date is showing on your glasses.',
     language: 'Language',
     dialogue: 'Dialogue',
+    weather: 'Weather (test)',
+    weatherAuto: 'Auto', weatherDay: 'Day', weatherNight: 'Night',
   },
   ja: {
     title: 'クールなガイコツとデート',
     status: 'デートはグラスに表示中です。',
     language: '言語',
     dialogue: 'セリフ',
+    weather: '天気（テスト）',
+    weatherAuto: '自動', weatherDay: '昼', weatherNight: '夜',
   },
 }

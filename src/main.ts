@@ -3,9 +3,9 @@ import { loadSettings, saveSettings } from './storage'
 import { startHud, setBubble } from './glasses/hud'
 import { startAnim, stopAnim } from './glasses/anim'
 import { mountPhoneUi } from './phone/ui'
-import { STRINGS } from './i18n'
+import { STRINGS, weatherIsNight } from './i18n'
 import { nextIndex } from './dialogue'
-import type { Settings, Lang } from './settings'
+import type { Settings, Lang, WeatherMode } from './settings'
 
 window.addEventListener('error', (e) => e.preventDefault())
 window.addEventListener('unhandledrejection', (e) => e.preventDefault())
@@ -19,8 +19,10 @@ const animB = bridge as unknown as Parameters<typeof startAnim>[0]
 
 let settings: Settings = await loadSettings(stgB)
 
+const nightNow = () => weatherIsNight(settings.weather, new Date())
+
 await startHud(hudB, settings)
-startAnim(animB, 300)
+startAnim(animB, nightNow())
 
 // ── セリフ自動表示（ON のとき一定間隔でランダム）──
 let commentIdx = 0
@@ -44,7 +46,7 @@ const handlers = {
     settings = { ...settings, language: lang }
     void saveSettings(stgB, settings)
     void startHud(hudB, settings).then(() => {
-      startAnim(animB, 300)
+      startAnim(animB, nightNow())
       refreshComments()
     })
     renderPhone()
@@ -53,6 +55,16 @@ const handlers = {
     settings = { ...settings, dialogue: on }
     void saveSettings(stgB, settings)
     refreshComments()
+  },
+  onWeather: (mode: WeatherMode) => {
+    settings = { ...settings, weather: mode }
+    void saveSettings(stgB, settings)
+    // HUD を再構築して天気アイコンと回転セット(太陽/三日月)を切り替え
+    void startHud(hudB, settings).then(() => {
+      startAnim(animB, nightNow())
+      refreshComments()
+    })
+    renderPhone()
   },
 }
 function renderPhone() { mountPhoneUi(settings, handlers) }

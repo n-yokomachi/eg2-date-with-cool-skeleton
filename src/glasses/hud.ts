@@ -1,6 +1,6 @@
 import { CreateStartUpPageContainer, TextContainerUpgrade } from '@evenrealities/even_hub_sdk'
 import { MAIN_PAYLOAD } from './layout'
-import { STRINGS, dayLabel, isNight } from '../i18n'
+import { STRINGS, dayLabel, weatherIsNight } from '../i18n'
 import { sendImage } from './assets'
 import type { Settings } from '../settings'
 
@@ -42,8 +42,8 @@ export async function startHud(bridge: Bridge, s: Settings): Promise<void> {
   txt(bridge, 4, 'egg', `${L.egg} ●`) // egg はテキストのドット
   txt(bridge, 5, 'crime', L.crime)
   txt(bridge, 2, 'day', dayLabel(s.language, now))
-  // 画像(4枚): weather(静止) + radar/pop/crime(初期フレーム)
-  await sendImage(bridge, 11, 'weather', isNight(now) ? 'moon.png' : 'sun.png')
+  // 画像(4枚): weather(回転の初期フレーム) + radar/pop/crime(初期フレーム)
+  await sendImage(bridge, 11, 'weather', weatherIsNight(s.weather, now) ? 'moon_0.png' : 'sun_0.png')
   await sendImage(bridge, 12, 'radar', 'radar_0.png')
   await sendImage(bridge, 13, 'popimg', 'pop_0.png')
   await sendImage(bridge, 14, 'crimeimg', 'crime_0.png')
