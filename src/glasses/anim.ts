@@ -1,7 +1,7 @@
 import { sendImage } from './assets'
-import { setBarLevel, BAR_WIDTH } from './hud'
+import { setBarFill } from './hud'
 
-type AnimBridge = Parameters<typeof setBarLevel>[0]
+type AnimBridge = Parameters<typeof setBarFill>[0] & Parameters<typeof sendImage>[0]
 
 // 動かす画像メーター（egg・曜日・weather は静止）。
 const IMG = [
@@ -12,27 +12,30 @@ const IMG = [
 
 let timer: ReturnType<typeof setInterval> | null = null
 
-// 1 tick で1要素だけ更新（bar→radar→pop→crime のラウンドロビン＝BLE輻輳回避）。
-// TICK は実機で調整。各要素は約 (要素数×tickMs) ごとに更新される。
-export function startAnim(bridge: AnimBridge, tickMs = 300): void {
+// バーは毎 tick 細かく更新して滑らかに（テキスト＝軽量）。
+// 画像は BLE 帯域を食うので 2 tick に1枚ずつローテーション（スタッガー）。
+// tickMs / STEP は実機で調整可。
+export function startAnim(bridge: AnimBridge, tickMs = 160): void {
   stopAnim()
   const phase = IMG.map(() => 0)
-  let barLevel = Math.floor(BAR_WIDTH / 2)
-  let barDir = 1
-  let cur = 0
-  const TOTAL = 1 + IMG.length // bar(テキスト) + 画像3枚
+  let level = 0.5
+  let dir = 1
+  let imgCur = 0
+  let tick = 0
+  const STEP = 0.05
   timer = setInterval(() => {
-    if (cur === 0) {
-      barLevel += barDir
-      if (barLevel >= BAR_WIDTH) { barLevel = BAR_WIDTH; barDir = -1 }
-      else if (barLevel <= 0) { barLevel = 0; barDir = 1 }
-      setBarLevel(bridge, barLevel)
-    } else {
-      const f = IMG[cur - 1]
-      phase[cur - 1] = (phase[cur - 1] + 1) % f.count
-      void sendImage(bridge, f.id, f.name, f.file(phase[cur - 1]))
+    // 進捗バー: 滑らかに上下
+    level += dir * STEP
+    if (level >= 1) { level = 1; dir = -1 } else if (level <= 0) { level = 0; dir = 1 }
+    setBarFill(bridge, level)
+    // 画像メーター: 2 tick ごとに1枚進める（ローテーション）
+    if (tick % 2 === 0) {
+      const f = IMG[imgCur]
+      phase[imgCur] = (phase[imgCur] + 1) % f.count
+      void sendImage(bridge, f.id, f.name, f.file(phase[imgCur]))
+      imgCur = (imgCur + 1) % IMG.length
     }
-    cur = (cur + 1) % TOTAL
+    tick++
   }, tickMs)
 }
 

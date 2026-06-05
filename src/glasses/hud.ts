@@ -15,17 +15,20 @@ const txt = (bridge: Bridge, id: number, name: string, content: string) =>
     .textContainerUpgrade(new TextContainerUpgrade({ containerID: id, containerName: name, content: content || ' ' }))
     .catch(() => {})
 
-// REEL IT IN! バー: テキストのブロックゲージ（画像枠を使わず軽量にアニメ）。
-// █(全角ブロック) で太く・短く。曜日(x250)に被らないよう reel 枠は狭め(layout参照)。
-export const BAR_WIDTH = 8
-let reelLabelText = ''
-function barGauge(level: number): string {
-  const n = Math.max(0, Math.min(BAR_WIDTH, level))
-  return '█'.repeat(n) + '░'.repeat(BAR_WIDTH - n)
+// 進捗バー: 枠付きコンテナ(barBox id8)の中を部分ブロックで塗る。
+// 1セルを8段階(▏▎▍▌▋▊▉█)で塗れるので level(0..1)を滑らかに表現できる。
+export const BAR_CELLS = 12
+const PARTIALS = [' ', '▏', '▎', '▍', '▌', '▋', '▊', '▉']
+function barFill(level: number): string {
+  const cells = Math.max(0, Math.min(1, level)) * BAR_CELLS
+  const full = Math.floor(cells)
+  if (full >= BAR_CELLS) return '█'.repeat(BAR_CELLS)
+  const partial = PARTIALS[Math.floor((cells - full) * 8)]
+  return '█'.repeat(full) + partial + ' '.repeat(Math.max(0, BAR_CELLS - full - 1))
 }
-// reel コンテナ(id1)を「ラベル＋ゲージ」で更新。anim から level だけ変えて呼ぶ。
-export function setBarLevel(bridge: Bridge, level: number): void {
-  txt(bridge, 1, 'reel', `${reelLabelText}\n${barGauge(level)}`)
+// barBox(id8) を level(0..1)で塗る。anim から滑らかに呼ぶ。
+export function setBarFill(bridge: Bridge, level: number): void {
+  txt(bridge, 8, 'bar', barFill(level))
 }
 
 export async function startHud(bridge: Bridge, s: Settings): Promise<void> {
@@ -33,8 +36,8 @@ export async function startHud(bridge: Bridge, s: Settings): Promise<void> {
   const L = STRINGS[s.language]
   const now = new Date()
   // テキスト要素
-  reelLabelText = L.reelItIn
-  setBarLevel(bridge, Math.floor(BAR_WIDTH / 2)) // reel = ラベル＋初期ゲージ
+  txt(bridge, 1, 'reel', L.reelItIn) // ラベル（静的）
+  setBarFill(bridge, 0.5) // 進捗バー初期値
   txt(bridge, 3, 'pop', L.population)
   txt(bridge, 4, 'egg', `${L.egg} ●`) // egg はテキストのドット
   txt(bridge, 5, 'crime', L.crime)
