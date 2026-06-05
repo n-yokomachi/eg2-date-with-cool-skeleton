@@ -38,8 +38,8 @@ function refreshComments() {
 }
 refreshComments()
 
-// ── スマホ設定画面（変更で即反映）──
-mountPhoneUi(settings, {
+// ── スマホ設定画面（変更で即反映。言語切替でスマホUI自体も再描画）──
+const handlers = {
   onLanguage: (lang: Lang) => {
     settings = { ...settings, language: lang }
     void saveSettings(stgB, settings)
@@ -47,13 +47,16 @@ mountPhoneUi(settings, {
       startAnim(animB, 300)
       refreshComments()
     })
+    renderPhone()
   },
   onDialogue: (on: boolean) => {
     settings = { ...settings, dialogue: on }
     void saveSettings(stgB, settings)
     refreshComments()
   },
-})
+}
+function renderPhone() { mountPhoneUi(settings, handlers) }
+renderPhone()
 
 // ── 退出（ダブルタップ）/ 早送り（タップ）。起動直後の終了イベントは無視 ──
 const listenerStart = performance.now()

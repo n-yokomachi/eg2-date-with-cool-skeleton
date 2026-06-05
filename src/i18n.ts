@@ -65,3 +65,20 @@ export function isNight(date: Date): boolean {
   const h = date.getHours()
   return h < 6 || h >= 18
 }
+
+// スマホ側アプリ画面の文字列（選択言語に追従）。
+export interface UiStrings { title: string; status: string; language: string; dialogue: string }
+export const UI: Record<Lang, UiStrings> = {
+  en: {
+    title: 'Date with a Cool Skeleton',
+    status: 'The date is showing on your glasses.',
+    language: 'Language',
+    dialogue: 'Dialogue',
+  },
+  ja: {
+    title: 'クールなガイコツとデート',
+    status: 'デートはグラスに表示中です。',
+    language: '言語',
+    dialogue: 'セリフ',
+  },
+}

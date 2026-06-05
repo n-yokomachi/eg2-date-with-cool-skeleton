@@ -1,4 +1,5 @@
 import type { Settings, Lang } from '../settings'
+import { UI } from '../i18n'
 
 export interface PhoneHandlers {
   onLanguage: (lang: Lang) => void
@@ -7,21 +8,22 @@ export interface PhoneHandlers {
 
 export function mountPhoneUi(initial: Settings, h: PhoneHandlers): void {
   const app = document.querySelector<HTMLDivElement>('#app')!
+  const t = UI[initial.language] // スマホUIも選択言語に追従
   app.innerHTML = `
     <div class="dcs-root">
       <header class="dcs-head">
-        <h1 class="dcs-title">Date with a Cool Skeleton</h1>
-        <p class="dcs-status">The date is showing on your glasses.</p>
+        <h1 class="dcs-title">${t.title}</h1>
+        <p class="dcs-status">${t.status}</p>
       </header>
       <div class="dcs-card">
         <div class="dcs-row">
-          <span class="dcs-label">Language</span>
+          <span class="dcs-label">${t.language}</span>
           <div class="dcs-seg" id="dcs-lang">
             <button data-v="ja">日本語</button><button data-v="en">English</button>
           </div>
         </div>
         <div class="dcs-row">
-          <span class="dcs-label">Dialogue</span>
+          <span class="dcs-label">${t.dialogue}</span>
           <div class="dcs-seg" id="dcs-dlg">
             <button data-v="on">ON</button><button data-v="off">OFF</button>
           </div>
@@ -49,6 +51,7 @@ export function mountPhoneUi(initial: Settings, h: PhoneHandlers): void {
 // グラス緑(#3CFA44)は phone-side では使わない。アクセントはブランドイエロー #FEF991。
 // 角丸カード＋柔らかい影＋iOS風セグメント（トラック＋アクセントのピル）で程よい立体感。
 function injectStyles() {
+  if (document.getElementById('dcs-style')) return // 再描画時に重複注入しない
   const css = `
   :root{
     --color-text:#232323; --color-text-dim:#7B7B7B; --color-bg:#F5F5F7;
