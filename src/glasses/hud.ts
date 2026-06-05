@@ -106,10 +106,12 @@ function centerBottom(text: string): string {
   return ' '.repeat(pad) + text
 }
 
-// 即時表示（言語/天気切替など、再描画用）。アニメ無し。
+// 即時再描画（言語/天気切替用）。アニメ無し。
+// 起動時に createStartUpPageContainer 済みなので、ここは rebuildPageContainer を使う
+// （createStartUp の2回目は無効＝言語切替がグラスに反映されない原因だった）。
 export async function startHud(bridge: Bridge, s: Settings): Promise<void> {
   const now = new Date()
-  await bridge.createStartUpPageContainer(new CreateStartUpPageContainer(buildPayload(ZERO, s, now, ' ')))
+  await bridge.rebuildPageContainer(new RebuildPageContainer(buildPayload(ZERO, s, now, ' ')))
   await sendAllImages(bridge, s, now)
 }
 

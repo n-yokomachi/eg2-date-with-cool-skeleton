@@ -60,8 +60,8 @@ def stamp_dog(d, ox, oy, bright):
             if c == 'X':
                 d.point((ox + xx, oy + yy), fill=bright)
 
-POP_PERIOD = 6   # 何フレームごとに犬がポンと出るか（テンポ）
-FADE_FRAMES = 4  # 出てから消えるまでのフレーム数
+POP_PERIOD = 8   # 何フレームごとに犬がポンと出るか（テンポ）
+FADE_FRAMES = 6  # ポンと出た後ゆっくりフェードアウトして消える
 def lead_of(f):
     return (-(f % RADAR_N) * (360.0 / RADAR_N)) % 360   # 反時計回り
 for gi in range(TOTAL_RADAR):
@@ -124,8 +124,9 @@ def diamond(px, cx, cy, R, peak):
                 v = int(peak * (1 - md / R))
                 if v > px[xx, yy]: px[xx, yy] = v
 CRIME_FRAMES = 8
-# (x, y, baseR, phase) — 位置は固定、サイズだけ拡大縮小を繰り返す（ブルブルさせず scale 脈動）。
-CRIME_BASE = [(18, 19, 9, 0.0), (45, 17, 7, 1.7), (18, 42, 7, 3.1), (45, 44, 10, 4.6)]
+# (x, y, baseR, phase) — 原作に倣い不揃いに散らす（左上=中, 右上=小で高め, 左下=小, 右下=大）。
+# 位置は固定でサイズだけ拡大縮小を繰り返す（scale 脈動）。
+CRIME_BASE = [(19, 19, 9, 0.0), (46, 12, 6, 1.7), (16, 39, 5, 3.1), (40, 42, 11, 4.6)]
 for i in range(CRIME_FRAMES):
     im, d = new(CR_W, CR_H)
     px = im.load()
