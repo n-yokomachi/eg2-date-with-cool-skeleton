@@ -15,7 +15,7 @@ def new(w, h):
 # --- REEL IT IN! バー: 枠＋フィル(画像) ---
 # 原作のようにフィルが枠の内側いっぱい(上下に隙間なし)になるよう画像で描く。
 # level=0.20..1.00 を 0.05 刻みの17フレームで出す（アニメの level 刻みと一致）。
-BAR_W, BAR_H = 146, 30
+BAR_W, BAR_H = 104, 20
 BAR_MIN, BAR_STEP, BAR_FRAMES = 0.20, 0.05, 17
 for i in range(BAR_FRAMES):
     level = BAR_MIN + i * BAR_STEP
