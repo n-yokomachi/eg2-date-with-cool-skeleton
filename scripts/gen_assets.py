@@ -37,15 +37,26 @@ for i in range(8):
     d.ellipse([2, 2, 65, 65], outline=255)
     im.filename = f'radar_{i}.png'; W(im)
 
-# --- POPULATION 折れ線: 枠内をスクロールする波 (6 frames) ---
+# --- POPULATION 折れ線: 四辺の枠＋角ばった折れ線(カクカク)を横スクロール (6 frames) ---
+# 原作は曲線でない直線セグメントの山が連なるグラフ。コンテナ(120x56)に合わせる。
+POP_W, POP_H = 120, 56
+POP_HEIGHTS = [0.2, 0.9, 0.4, 0.15, 0.62, 0.3, 0.55, 0.25, 0.8, 0.45]  # 0=下,1=上 のジャグ山
+POP_SP = 16       # 頂点間隔(px)
+POP_SCROLL = 6    # 1フレームの横移動(px)
 for i in range(6):
-    im, d = new(120, 70)
-    d.rectangle([0, 0, 119, 69], outline=255)
+    im, d = new(POP_W, POP_H)
+    shift = i * POP_SCROLL
+    idx0 = shift // POP_SP
+    x = -(shift % POP_SP) - POP_SP
+    k = 0
     pts = []
-    for x in range(4, 116, 8):
-        y = 35 + int(22 * math.sin((x + i * 14) / 18.0))
+    while x < POP_W + POP_SP:
+        v = POP_HEIGHTS[(idx0 + k) % len(POP_HEIGHTS)]
+        y = round(5 + (1 - v) * (POP_H - 10))      # 上下に少し余白
         pts.append((x, y))
-    d.line(pts, fill=220, width=2)
+        x += POP_SP; k += 1
+    d.line(pts, fill=230, width=2)                  # 直線でつなぐ(角ばる)
+    d.rectangle([0, 0, POP_W - 1, POP_H - 1], outline=255)  # 四辺の枠を線の上から
     im.filename = f'pop_{i}.png'; W(im)
 
 # --- CRIME ヒートマップ: 4つの拡散ブロブが脈動 (6 frames) ---
