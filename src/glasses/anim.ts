@@ -23,10 +23,11 @@ export function startAnim(bridge: AnimBridge, tickMs = 160): void {
   let imgCur = 0
   let tick = 0
   const STEP = 0.05
+  const MIN = 0.2 // 最小は20%まで（空にはしない）
   timer = setInterval(() => {
-    // 進捗バー: 滑らかに上下
+    // 進捗バー: 滑らかに上下（MIN..1.0 の範囲で往復）
     level += dir * STEP
-    if (level >= 1) { level = 1; dir = -1 } else if (level <= 0) { level = 0; dir = 1 }
+    if (level >= 1) { level = 1; dir = -1 } else if (level <= MIN) { level = MIN; dir = 1 }
     setBarFill(bridge, level)
     // 画像メーター: 2 tick ごとに1枚進める（ローテーション）
     if (tick % 2 === 0) {

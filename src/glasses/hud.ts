@@ -17,7 +17,7 @@ const txt = (bridge: Bridge, id: number, name: string, content: string) =>
 
 // 進捗バー: 枠付きコンテナ(barBox id8)の中を部分ブロックで塗る。
 // 1セルを8段階(▏▎▍▌▋▊▉█)で塗れるので level(0..1)を滑らかに表現できる。
-export const BAR_CELLS = 12
+export const BAR_CELLS = 10
 const PARTIALS = [' ', '▏', '▎', '▍', '▌', '▋', '▊', '▉']
 function barFill(level: number): string {
   const cells = Math.max(0, Math.min(1, level)) * BAR_CELLS
