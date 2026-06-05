@@ -99,9 +99,10 @@ async function sendAllImages(bridge: Bridge, s: Settings, now: Date): Promise<vo
 }
 
 // 下部テキスト枠の中央にテキストを置く（左揃えのため先頭に空白を入れて中央寄せ）。
+// 実測: 枠内左端≈x15, 枠中心≈x288, 空白幅≈5px, 文字幅≈9px。
 function centerBottom(text: string): string {
-  const CAP = 70 // 枠内に入る半角文字数のおよそ
-  const pad = Math.max(0, Math.floor((CAP - text.length) / 2))
+  const leadingPx = 273 - (text.length * 9) / 2 // 288-15 - textWidth/2
+  const pad = Math.max(0, Math.round(leadingPx / 5))
   return ' '.repeat(pad) + text
 }
 

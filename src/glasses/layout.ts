@@ -26,8 +26,8 @@ export const bottomBox = new TextContainerProperty({ xPosition: 6, yPosition: 23
 // 画像
 // 月/太陽＋曜日のグループを画面中央寄せ（weather + FRI で中心 ≈ 288）。
 export const weatherImg = new ImageContainerProperty({ xPosition: 246, yPosition: 4, width: 34, height: 34, containerID: 11, containerName: 'weather' })
-// レーダー: もっと左・少し上へ。
-export const radarImg = new ImageContainerProperty({ xPosition: 438, yPosition: 18, width: 68, height: 68, containerID: 12, containerName: 'radar' })
+// レーダー: 左寄り。円の上端が曜日(FRI)の上端(≈y13)あたりに来るよう y10。
+export const radarImg = new ImageContainerProperty({ xPosition: 438, yPosition: 10, width: 68, height: 68, containerID: 12, containerName: 'radar' })
 export const popImg = new ImageContainerProperty({ xPosition: 10, yPosition: 100, width: 72, height: 58, containerID: 13, containerName: 'popimg' })
 // CRIME ヒートマップ: 正方形寄り(62x60)。
 export const crimeImg = new ImageContainerProperty({ xPosition: 504, yPosition: 170, width: 62, height: 60, containerID: 14, containerName: 'crimeimg' })

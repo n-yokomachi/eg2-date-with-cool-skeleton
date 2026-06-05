@@ -80,7 +80,8 @@ for gi in range(TOTAL_RADAR):
     if age < FADE_FRAMES:
         _rnd.seed(100 + pop_idx)
         rr = _rnd.uniform(10, RAD_R - 9)                       # 半径ランダム（中心寄りすぎない）
-        ang = lead_of(pop_idx * POP_PERIOD) + 14               # 掃引が通り過ぎた直後側
+        # 軌跡(扇形)の外＝既に暗くなった側へ出す（軌跡と被って見えなくならないように）。
+        ang = lead_of(pop_idx * POP_PERIOD) + 150
         dcx = RAD_C + rr * math.cos(math.radians(ang))
         dcy = RAD_C + rr * math.sin(math.radians(ang))
         dog_b = int(255 * (1 - age / FADE_FRAMES))
@@ -123,15 +124,14 @@ def diamond(px, cx, cy, R, peak):
                 v = int(peak * (1 - md / R))
                 if v > px[xx, yy]: px[xx, yy] = v
 CRIME_FRAMES = 8
-CRIME_BASE = [(18, 19, 11), (45, 17, 9), (18, 42, 9), (45, 44, 12)]  # (x, y, R)
+# (x, y, baseR, phase) — 位置は固定、サイズだけ拡大縮小を繰り返す（ブルブルさせず scale 脈動）。
+CRIME_BASE = [(18, 19, 9, 0.0), (45, 17, 7, 1.7), (18, 42, 7, 3.1), (45, 44, 10, 4.6)]
 for i in range(CRIME_FRAMES):
     im, d = new(CR_W, CR_H)
     px = im.load()
-    for (bx, by, br) in CRIME_BASE:
-        jx = _rnd.randint(-3, 3); jy = _rnd.randint(-3, 3)        # ブルブル(位置)
-        rr = max(4, br + _rnd.randint(-2, 2))                     # ブルブル(サイズ)
-        peak = _rnd.randint(190, 250)                            # ブルブル(明るさ)
-        diamond(px, bx + jx, by + jy, rr, peak)
+    for (bx, by, br, ph) in CRIME_BASE:
+        rr = max(4, round(br + 3 * math.sin(2 * math.pi * i / CRIME_FRAMES + ph)))  # サイズが伸縮
+        diamond(px, bx, by, rr, 235)
     d.rectangle([0, 0, CR_W - 1, CR_H - 1], outline=255)          # 枠は上から
     im.filename = f'crime_{i}.png'; W(im)
 
