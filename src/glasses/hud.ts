@@ -15,20 +15,19 @@ const txt = (bridge: Bridge, id: number, name: string, content: string) =>
     .textContainerUpgrade(new TextContainerUpgrade({ containerID: id, containerName: name, content: content || ' ' }))
     .catch(() => {})
 
-// 進捗バー: 枠付きコンテナ(barBox id8)の中を部分ブロックで塗る。
-// 1セルを8段階(▏▎▍▌▋▊▉█)で塗れるので level(0..1)を滑らかに表現できる。
-export const BAR_CELLS = 8
-const PARTIALS = [' ', '▏', '▎', '▍', '▌', '▋', '▊', '▉']
-function barFill(level: number): string {
-  const cells = Math.max(0, Math.min(1, level)) * BAR_CELLS
-  const full = Math.floor(cells)
-  if (full >= BAR_CELLS) return '█'.repeat(BAR_CELLS)
-  const partial = PARTIALS[Math.floor((cells - full) * 8)]
-  return '█'.repeat(full) + partial + ' '.repeat(Math.max(0, BAR_CELLS - full - 1))
+// 進捗バー: 枠＋フィルを画像(barImg id8)で表示。テキストの█だとフォントのベアリングで
+// 枠との間に上下の隙間が出るため、画像にして内側いっぱいに塗る（原作準拠）。
+// barfill_0..16.png = level 0.20..1.00 を 0.05 刻み。アニメの level 刻みと一致。
+export const BAR_MIN = 0.2
+const BAR_STEP = 0.05
+const BAR_FRAMES = 17
+function barFrame(level: number): number {
+  const idx = Math.round((level - BAR_MIN) / BAR_STEP)
+  return Math.max(0, Math.min(BAR_FRAMES - 1, idx))
 }
-// barBox(id8) を level(0..1)で塗る。anim から滑らかに呼ぶ。
+// barImg(id8) を level(0.2..1.0)で塗る。anim から呼ぶ。
 export function setBarFill(bridge: Bridge, level: number): void {
-  txt(bridge, 8, 'bar', barFill(level))
+  void sendImage(bridge, 8, 'bar', `barfill_${barFrame(level)}.png`)
 }
 
 export async function startHud(bridge: Bridge, s: Settings): Promise<void> {

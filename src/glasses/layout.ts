@@ -11,9 +11,9 @@ import {
 // テキスト（id: 1..8）
 // 行高(27px)未満だとテキストが折り返し/溢れてスクロールバーが出るため、全テキストは height>=28 にする。
 export const reelLabel = new TextContainerProperty({ xPosition: 6, yPosition: 0, width: 200, height: 30, borderWidth: 0, paddingLength: 0, containerID: 1, containerName: 'reel', isEventCapture: 0, content: '' })
-// 進捗バー: 枠(border)の中を部分ブロックで塗る。曜日(x250)に被らない短い枠。
-// 最大時に1行へ収めるため幅に余裕を持たせ、BAR_CELLS と整合させる。
-export const barBox = new TextContainerProperty({ xPosition: 6, yPosition: 34, width: 146, height: 30, borderWidth: 1, borderColor: 15, borderRadius: 0, paddingLength: 0, containerID: 8, containerName: 'bar', isEventCapture: 0, content: '' })
+// 進捗バー: 枠＋フィルを画像で描く（テキストの█だとフォントのベアリングで上下に隙間が出るため）。
+// 画像サイズは barfill PNG(146x30)と一致させる。
+export const barImg = new ImageContainerProperty({ xPosition: 6, yPosition: 34, width: 146, height: 30, containerID: 8, containerName: 'bar' })
 export const dayLabelC = new TextContainerProperty({ xPosition: 250, yPosition: 4, width: 120, height: 30, borderWidth: 0, paddingLength: 0, containerID: 2, containerName: 'day', isEventCapture: 0, content: '' })
 export const popLabel = new TextContainerProperty({ xPosition: 6, yPosition: 68, width: 180, height: 30, borderWidth: 0, paddingLength: 0, containerID: 3, containerName: 'pop', isEventCapture: 0, content: '' })
 export const eggLabel = new TextContainerProperty({ xPosition: 36, yPosition: 176, width: 120, height: 30, borderWidth: 0, paddingLength: 0, containerID: 4, containerName: 'egg', isEventCapture: 0, content: '' })
@@ -30,6 +30,6 @@ export const crimeImg = new ImageContainerProperty({ xPosition: 488, yPosition: 
 
 export const MAIN_PAYLOAD = {
   containerTotalNum: 12,
-  textObject: [reelLabel, barBox, dayLabelC, popLabel, eggLabel, crimeLabel, bubble, bottomBox],
-  imageObject: [weatherImg, radarImg, popImg, crimeImg],
+  textObject: [reelLabel, dayLabelC, popLabel, eggLabel, crimeLabel, bubble, bottomBox],
+  imageObject: [weatherImg, radarImg, popImg, crimeImg, barImg],
 }

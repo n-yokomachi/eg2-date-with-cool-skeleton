@@ -12,13 +12,19 @@ def new(w, h):
     im = Image.new('L', (w, h), 0)
     return im, ImageDraw.Draw(im)
 
-# --- REEL IT IN! バー: 枠＋増減するフィル (8 frames) ---
-for i in range(8):
-    im, d = new(160, 16)
-    d.rectangle([0, 0, 159, 15], outline=255)
-    fill = int(20 + 120 * (0.5 + 0.5 * math.sin(i / 8 * 2 * math.pi)))  # 揺れる
-    d.rectangle([2, 2, 2 + fill, 13], fill=200)
-    im.filename = f'bar_{i}.png'; W(im)
+# --- REEL IT IN! バー: 枠＋フィル(画像) ---
+# 原作のようにフィルが枠の内側いっぱい(上下に隙間なし)になるよう画像で描く。
+# level=0.20..1.00 を 0.05 刻みの17フレームで出す（アニメの level 刻みと一致）。
+BAR_W, BAR_H = 146, 30
+BAR_MIN, BAR_STEP, BAR_FRAMES = 0.20, 0.05, 17
+for i in range(BAR_FRAMES):
+    level = BAR_MIN + i * BAR_STEP
+    im, d = new(BAR_W, BAR_H)
+    d.rectangle([0, 0, BAR_W - 1, BAR_H - 1], outline=255)          # 枠
+    inner_w = BAR_W - 2                                              # 内側の幅(枠の内側)
+    fillw = max(1, round(level * inner_w))
+    d.rectangle([1, 1, fillw, BAR_H - 2], fill=210)                 # フィル: 内側の高さいっぱい(隙間なし)
+    im.filename = f'barfill_{i}.png'; W(im)
 
 # --- レーダー: 円＋回転する掃引ウェッジ (8 frames) ---
 for i in range(8):
