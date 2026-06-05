@@ -1,11 +1,13 @@
 {
   "package_id": "com.yokomachi.datecoolskeleton",
   "edition": "202601",
-  "name": "Date with a Cool Skeleton",
+  "name": "Date with P",
   "version": "0.1.0",
   "min_app_version": "2.0.0",
   "min_sdk_version": "0.0.10",
   "entrypoint": "index.html",
-  "permissions": [],
+  "permissions": [
+    { "name": "network", "desc": "Load the Noto Sans JP web font (Google Fonts) for the phone-side settings screen.", "whitelist": ["fonts.googleapis.com", "fonts.gstatic.com"] }
+  ],
   "supported_languages": ["en", "ja"]
 }
