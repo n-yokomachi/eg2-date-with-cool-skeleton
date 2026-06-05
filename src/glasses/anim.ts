@@ -9,7 +9,7 @@ const IMG = [
   { id: 13, name: 'popimg', count: 6, file: (i: number) => `pop_${i}.png` },
   { id: 14, name: 'crimeimg', count: 6, file: (i: number) => `crime_${i}.png` },
 ]
-const WEATHER_FRAMES = 8
+const WEATHER_FRAMES = 24
 
 let timer: ReturnType<typeof setInterval> | null = null
 
@@ -29,7 +29,7 @@ export function startAnim(bridge: AnimBridge, night: boolean, tickMs = 160): voi
   let tick = 0
   const STEP = 0.05
   const MIN = 0.2 // 最小は20%まで（空にはしない）
-  const WEATHER_EVERY = 4 // image-tick 4 回ごとに 1 frame だけ回転（ゆっくり回す）
+  const WEATHER_EVERY = 1 // image-tick ごとに 1 frame 進める（24 frame で滑らか・約7.7秒/周）
   const set = night ? (i: number) => `moon_${i}.png` : (i: number) => `sun_${i}.png`
   timer = setInterval(() => {
     // 進捗バー: 滑らかに上下（MIN..1.0 の範囲で往復）

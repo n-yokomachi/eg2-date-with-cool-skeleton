@@ -57,8 +57,9 @@ for i in range(6):
     blob(d, 58, 42, 13, int(140 + 110 * (1 - ph)))
     im.filename = f'crime_{i}.png'; W(im)
 
-# --- 天気アイコン: 太陽 / 三日月 (回転アニメ 8 frames) ---
-# 原作のように回転させる。ベース画像を作って各フレームで回転させる。
+# --- 天気アイコン: 太陽 / 三日月 (回転アニメ) ---
+# 原作のように回転させる。ベース画像を作って各フレームで回転させる。フレーム数を増やして滑らかに。
+WEATHER_FRAMES = 24
 def base_sun():
     im, d = new(34, 34)
     d.ellipse([11, 11, 23, 23], fill=230)         # 中心の円
@@ -74,15 +75,15 @@ def base_moon():
     d.ellipse([12, 2, 34, 26], fill=0)            # 欠けで三日月
     return im
 
-# 太陽: 長短光線の周期は 90°。8 frames で 90° 回せば滑らかに回り continuous にループ。
+# 太陽: 長短光線の周期は 90°。WEATHER_FRAMES で 90° 回せば滑らかに回り continuous にループ。
 sun = base_sun()
-for i in range(8):
-    fr = sun.rotate(i * (90.0 / 8), resample=Image.BILINEAR, fillcolor=0)
+for i in range(WEATHER_FRAMES):
+    fr = sun.rotate(i * (90.0 / WEATHER_FRAMES), resample=Image.BILINEAR, fillcolor=0)
     fr.filename = f'sun_{i}.png'; W(fr)
-# 三日月: 8 frames で 360° 一周。
+# 三日月: WEATHER_FRAMES で 360° 一周。
 moon = base_moon()
-for i in range(8):
-    fr = moon.rotate(i * (360.0 / 8), resample=Image.BILINEAR, fillcolor=0)
+for i in range(WEATHER_FRAMES):
+    fr = moon.rotate(i * (360.0 / WEATHER_FRAMES), resample=Image.BILINEAR, fillcolor=0)
     fr.filename = f'moon_{i}.png'; W(fr)
 # 初期表示用の静止フレーム別名（frame 0）。
 base_sun().save(os.path.join(OUT, 'sun.png'))
