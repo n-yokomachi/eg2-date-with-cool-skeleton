@@ -70,7 +70,3 @@ PNGs produced by `scripts/gen_assets.py` (Python + Pillow) and committed under
 UNDERTALE is a work by Toby Fox. This is an **unofficial, fan‑made parody** and is
 not affiliated with, sponsored by, or endorsed by Toby Fox or UNDERTALE. Some of
 the pixel art is derived from the original game. Please enjoy it as fan content.
-
----
-
-Part of the Even G2 app collection → [eveng2](https://github.com/n-yokomachi/eveng2)
