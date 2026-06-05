@@ -1,0 +1,67 @@
+import type { Lang } from './settings'
+
+export interface Strings {
+  reelItIn: string
+  population: string
+  egg: string
+  crime: string
+  dayNames: string[]  // index = Date.getDay() (0=Sun .. 6=Sat)
+  intro: string[]     // 下部テキスト枠の導入文
+  comments: string[]  // 吹き出しのコメントプール（パピルス風オリジナル）
+}
+
+export const STRINGS: Record<Lang, Strings> = {
+  en: {
+    reelItIn: 'REEL IT IN!',
+    population: 'POPULATION',
+    egg: 'EGG',
+    crime: 'CRIME',
+    dayNames: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
+    intro: ['* DATING START!', '* HERE WE ARE!! ON OUR DATE!!'],
+    comments: [
+      'HERE WE ARE!! ON OUR DATE!!',
+      'NYEH HEH HEH!! WHAT A FINE DATE!',
+      'YOUR TENSION IS RISING!!',
+      'IS THIS WHAT HANGING OUT FEELS LIKE?!',
+      'THE GREAT PAPYRUS APPROVES OF THIS DATE!',
+      'WOWIE!! YOU LOOK AT ME SO MUCH!',
+      'DO NOT WORRY, I AM A GREAT DATE.',
+      'THE CRIME RATE IS RISING. HOW ROMANTIC!',
+      'THE POPULATION GRAPH IS... GOING WELL!',
+      'A DATE REQUIRES MAXIMUM COOLNESS. I HAVE IT.',
+      'NYEH HEH HEH HEH HEH!',
+      'THIS IS GOING BETTER THAN EXPECTED!!',
+    ],
+  },
+  ja: {
+    reelItIn: 'つりあげろ！',
+    population: 'じんこう',
+    egg: 'EGG',
+    crime: 'はんざいりつ',
+    dayNames: ['日', '月', '火', '水', '木', '金', '土'],
+    intro: ['＊ DATING START!', '＊ きさまとデートするぞッ！'],
+    comments: [
+      'きさまとデートするぞッ！',
+      'フハハ！ なんといいデートだ！',
+      'テンションが あがってきたな！',
+      'これが「デート」というやつか！',
+      'この グレートなパピルスが みとめるデートだ！',
+      'ワーオ！ よく わたしを見ているな！',
+      'あんしんしろ、わたしは デートが うまい。',
+      'はんざいりつが あがってきた。ロマンチックだ！',
+      'じんこうグラフも… いいかんじだ！',
+      'デートには さいこうのクールさが ひつようだ。わたしにはある。',
+      'フハハハハハ！',
+      'よそうより うまく いっているぞッ！',
+    ],
+  },
+}
+
+export function dayLabel(lang: Lang, date: Date): string {
+  return STRINGS[lang].dayNames[date.getDay()]
+}
+
+export function isNight(date: Date): boolean {
+  const h = date.getHours()
+  return h < 6 || h >= 18
+}
