@@ -131,7 +131,7 @@ for i in range(CRIME_FRAMES):
     im, d = new(CR_W, CR_H)
     px = im.load()
     for (bx, by, br, ph) in CRIME_BASE:
-        rr = max(4, round(br + 3 * math.sin(2 * math.pi * i / CRIME_FRAMES + ph)))  # サイズが伸縮
+        rr = max(4, round(br + 2 * math.sin(2 * math.pi * i / CRIME_FRAMES + ph)))  # ±2ドットだけ伸縮（控えめ）
         diamond(px, bx, by, rr, 235)
     d.rectangle([0, 0, CR_W - 1, CR_H - 1], outline=255)          # 枠は上から
     im.filename = f'crime_{i}.png'; W(im)
@@ -173,13 +173,13 @@ def draw_moon(angle_deg):
     d.ellipse([ccx - rC, ccy - rC, ccx + rC, ccy + rC], fill=0)
     return im
 
-# 太陽: 光線は 8 本=周期 45°。WEATHER_FRAMES で 45° 直接描画して回せば滑らかに回り継ぎ目なくループ。
+# 太陽: 光線は 8 本=周期 45°。負の角度で反時計回りに回す（継ぎ目なくループ）。
 for i in range(WEATHER_FRAMES):
-    fr = draw_sun(i * (45.0 / WEATHER_FRAMES))
+    fr = draw_sun(-i * (45.0 / WEATHER_FRAMES))
     fr.filename = f'sun_{i}.png'; W(fr)
-# 三日月: WEATHER_FRAMES で 360° 一周（くり抜き円を回す）。
+# 三日月: WEATHER_FRAMES で反時計回りに 360° 一周（くり抜き円を回す）。
 for i in range(WEATHER_FRAMES):
-    fr = draw_moon(i * (360.0 / WEATHER_FRAMES))
+    fr = draw_moon(-i * (360.0 / WEATHER_FRAMES))
     fr.filename = f'moon_{i}.png'; W(fr)
 # 初期表示用の静止フレーム別名（frame 0）。
 draw_sun(0).save(os.path.join(OUT, 'sun.png'))
