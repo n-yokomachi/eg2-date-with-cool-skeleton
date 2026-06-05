@@ -12,28 +12,30 @@ const CRIME_N = 12
 
 let timer: ReturnType<typeof setInterval> | null = null
 
-// tick=30ms。バーとCRIMEは速く（修正前の速度）、レーダーも高速、天気は遅め。
-// pop+egg は合成のため負荷を考え控えめ。実機 BLE で重い場合は tickMs / interval を上げて調整。
-export function startAnim(bridge: AnimBridge, night: boolean, tickMs = 30): void {
+// 実機 BLE は画像を高頻度に流せない（詰まると固まり→切断）。
+// 画像は「1 tick に1枚だけ」ラウンドロビンで更新し、全体で毎秒4枚程度に抑える。
+// バーはテキスト＝軽いので少し滑らかに更新する。tickMs を上げるほど安定（重ければ増やす）。
+export function startAnim(bridge: AnimBridge, night: boolean, tickMs = 280): void {
   stopAnim()
   const weatherPng = (i: number) => (night ? `moon_${i}` : `sun_${i}`) + '.png'
   let tick = 0
   let level = 0.5, dir = 1
   let radar = 0, weather = 0, pop = 0, crime = 0
-  const STEP = 0.025, MIN = 0.2
+  const STEP = 0.08, MIN = 0.2
   timer = setInterval(() => {
-    // バー（テキスト・毎 tick で滑らか）
-    level += dir * STEP
-    if (level >= 1) { level = 1; dir = -1 } else if (level <= MIN) { level = MIN; dir = 1 }
-    setBarFill(bridge, level)
-    // CRIME（毎 tick・2 frame ずつ＝拡大縮小を速く, 4倍）
-    crime = (crime + 2) % CRIME_N; void sendImage(bridge, 14, 'crimeimg', `crime_${crime}.png`)
-    // レーダー（2 tick ごと・1 frame ＝滑らかに高速回転）
-    if (tick % 2 === 0) { radar = (radar + 1) % RADAR_N; void sendImage(bridge, 12, 'radar', `radar_${radar}.png`) }
-    // じんこうグラフ（pop+egg 合成・4 tick ごと）
-    if (tick % 4 === 0) { pop = (pop + 1) % POP_N; void renderPopEgg(bridge, pop) }
-    // 天気（8 tick ごと＝遅め）
-    if (tick % 8 === 4) { weather = (weather + 1) % WEATHER_N; void sendImage(bridge, 11, 'weather', weatherPng(weather)) }
+    // バー（テキスト・2 tick ごと）
+    if (tick % 2 === 0) {
+      level += dir * STEP
+      if (level >= 1) { level = 1; dir = -1 } else if (level <= MIN) { level = MIN; dir = 1 }
+      setBarFill(bridge, level)
+    }
+    // 画像は 1 tick に1枚だけ（4種をラウンドロビン）＝毎秒約4枚に抑える
+    switch (tick % 4) {
+      case 0: radar = (radar + 2) % RADAR_N; void sendImage(bridge, 12, 'radar', `radar_${radar}.png`); break
+      case 1: crime = (crime + 1) % CRIME_N; void sendImage(bridge, 14, 'crimeimg', `crime_${crime}.png`); break
+      case 2: pop = (pop + 1) % POP_N; void renderPopEgg(bridge, pop); break
+      case 3: weather = (weather + 1) % WEATHER_N; void sendImage(bridge, 11, 'weather', weatherPng(weather)); break
+    }
     tick++
   }, tickMs)
 }
