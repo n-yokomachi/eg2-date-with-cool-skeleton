@@ -60,8 +60,9 @@ for i in range(6):
 # --- 天気アイコン: 太陽 / 三日月 (回転アニメ) ---
 # 原作のように回転させる。ベース画像を作って各フレームで回転させる。フレーム数を増やして滑らかに。
 WEATHER_FRAMES = 24
-def base_sun():
-    # くっきりした太陽: 中心の丸 + 8 本の三角光線（原作風のシンプルでベタ塗り）
+def draw_sun(angle_deg):
+    # くっきりした太陽: 中心の丸 + 8 本の三角光線（原作風のベタ塗り）。
+    # フレームごとに角度を変えて直接描画する（ラスター回転だとボケ量が角度で変わり拡縮して見えるため）。
     im, d = new(34, 34)
     cx, cy = 17, 17
     core = 6.5    # 中心円の半径
@@ -69,7 +70,7 @@ def base_sun():
     base_r = 8.0  # 光線の根本半径
     half = 3.0    # 光線根本の半幅
     for k in range(8):
-        a = math.radians(k * 45)
+        a = math.radians(k * 45 + angle_deg)
         pa = a + math.pi / 2
         t = (cx + tip * math.cos(a), cy + tip * math.sin(a))
         bx, by = cx + base_r * math.cos(a), cy + base_r * math.sin(a)
@@ -86,10 +87,9 @@ def base_moon():
     d.ellipse([11, 2, 35, 26], fill=0)            # 右上をくり抜いて三日月
     return im
 
-# 太陽: 長短光線の周期は 90°。WEATHER_FRAMES で 90° 回せば滑らかに回り continuous にループ。
-sun = base_sun()
+# 太陽: 光線は 8 本=周期 45°。WEATHER_FRAMES で 45° 直接描画して回せば滑らかに回り継ぎ目なくループ。
 for i in range(WEATHER_FRAMES):
-    fr = sun.rotate(i * (90.0 / WEATHER_FRAMES), resample=Image.BILINEAR, fillcolor=0)
+    fr = draw_sun(i * (45.0 / WEATHER_FRAMES))
     fr.filename = f'sun_{i}.png'; W(fr)
 # 三日月: WEATHER_FRAMES で 360° 一周。
 moon = base_moon()
@@ -97,7 +97,7 @@ for i in range(WEATHER_FRAMES):
     fr = moon.rotate(i * (360.0 / WEATHER_FRAMES), resample=Image.BILINEAR, fillcolor=0)
     fr.filename = f'moon_{i}.png'; W(fr)
 # 初期表示用の静止フレーム別名（frame 0）。
-base_sun().save(os.path.join(OUT, 'sun.png'))
+draw_sun(0).save(os.path.join(OUT, 'sun.png'))
 base_moon().save(os.path.join(OUT, 'moon.png'))
 
 # --- EGG ドット (静止・小) ---
