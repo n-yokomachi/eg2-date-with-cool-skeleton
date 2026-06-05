@@ -26,15 +26,60 @@ for i in range(BAR_FRAMES):
     d.rectangle([1, 1, fillw, BAR_H - 2], fill=210)                 # フィル: 内側の高さいっぱい(隙間なし)
     im.filename = f'barfill_{i}.png'; W(im)
 
-# --- レーダー: 円＋回転する掃引ウェッジ (8 frames) ---
-for i in range(8):
+# --- レーダー: 円＋反時計回りの掃引(フェードする扇形の軌跡)＋Annoying Dog ---
+# 犬は掃引が通るたびに光って徐々に消える。24 frames で滑らかに回す。
+RADAR_N = 24
+RAD_R = 31
+RAD_C = 34
+# Annoying Dog のドット絵（原作レーダー画像から抽出, X=白）。耳=左上, 鼻=右, 脚4本。
+DOG = [
+    ".X..XXXXX.X...........",
+    ".XXXXXXXXXX...........",
+    ".XXXXXXXXXXX..........",
+    ".XXXXXXXXXXX..........",
+    "XXXXXXXXXXXX..........",
+    "XXXXXXXXXXXXXXX.......",
+    "XXXXXXXXXXXXXXXXX.....",
+    "XXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXXXXXXXXX",
+    ".XXXXXXXXXXXXXXXXXXXX.",
+    ".XXXXXXXXXXXXXXXXXXXX.",
+    ".XXX..XXX.....XX...XX.",
+    ".XXX..XXX.....XX...XX.",
+    ".X....X.......X....X..",
+]
+DOG_W = len(DOG[0]); DOG_H = len(DOG)
+
+def stamp_dog(d, ox, oy, bright):
+    if bright <= 0: return
+    for yy, row in enumerate(DOG):
+        for xx, c in enumerate(row):
+            if c == 'X':
+                d.point((ox + xx, oy + yy), fill=bright)
+
+DOG_FRAME = 6          # 掃引が犬を通過するフレーム
+DOG_FADE = 7           # 何フレームかけて消えるか
+for i in range(RADAR_N):
     im, d = new(68, 68)
-    d.ellipse([2, 2, 65, 65], outline=255)
-    d.line([34, 34, 34, 2], fill=120)  # 十字
-    d.line([34, 34, 65, 34], fill=120)
-    a = i / 8 * 360
-    d.pieslice([2, 2, 65, 65], a, a + 45, fill=180)
-    d.ellipse([2, 2, 65, 65], outline=255)
+    lead = -i * (360.0 / RADAR_N)            # PIL角(時計回り正)を負で進める＝反時計回り
+    # 軌跡: 先頭(lead)が最も明るく、後ろ(角度が増える側)へフェード
+    TRAIL = 30
+    for t in range(TRAIL, -1, -1):           # 暗い方から描いて先頭を上に重ねる
+        a0 = lead + t * 3.5
+        b = int(200 * (1 - t / TRAIL))
+        if b <= 8: continue
+        d.pieslice([RAD_C - RAD_R, RAD_C - RAD_R, RAD_C + RAD_R, RAD_C + RAD_R], a0, a0 + 5, fill=b)
+    # Annoying Dog（中心やや上）。掃引通過後に光って消える。
+    since = (i - DOG_FRAME) % RADAR_N
+    dog_b = int(255 * max(0.0, 1 - since / DOG_FADE))
+    stamp_dog(d, RAD_C - DOG_W // 2, RAD_C - DOG_H // 2 - 4, dog_b)
+    d.ellipse([RAD_C - RAD_R, RAD_C - RAD_R, RAD_C + RAD_R, RAD_C + RAD_R], outline=255)  # 円枠は上から
     im.filename = f'radar_{i}.png'; W(im)
 
 # --- POPULATION 折れ線: 四辺の枠＋角ばった折れ線(カクカク)を横スクロール (6 frames) ---
@@ -123,9 +168,7 @@ for i in range(WEATHER_FRAMES):
 draw_sun(0).save(os.path.join(OUT, 'sun.png'))
 draw_moon(0).save(os.path.join(OUT, 'moon.png'))
 
-# --- EGG ドット (静止・小) ---
-im, d = new(20, 20)
-d.ellipse([6, 6, 14, 14], fill=230)
-im.filename = 'egg.png'; W(im)
+# --- EGG: 原作画像から抽出した「EGG」文字＋卵型アイコンのスプライト(egg.png)を使用 ---
+# egg.png は原作 k6ld0vaoml9a1.png から切り出した静的アセット（このスクリプトでは生成しない）。
 
 print('assets generated in', os.path.abspath(OUT))

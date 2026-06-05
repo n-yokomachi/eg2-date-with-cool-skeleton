@@ -38,14 +38,14 @@ export async function startHud(bridge: Bridge, s: Settings): Promise<void> {
   txt(bridge, 1, 'reel', L.reelItIn) // ラベル（静的）
   setBarFill(bridge, 0.5) // 進捗バー初期値
   txt(bridge, 3, 'pop', L.population)
-  txt(bridge, 4, 'egg', `${L.egg} ●`) // egg はテキストのドット
   txt(bridge, 5, 'crime', L.crime)
   txt(bridge, 2, 'day', dayLabel(s.language, now))
-  // 画像(4枚): weather(回転の初期フレーム) + radar/pop/crime(初期フレーム)
+  // 画像: weather(回転の初期フレーム) + radar/pop/crime(初期フレーム) + egg(小文字+卵)
   await sendImage(bridge, 11, 'weather', weatherIsNight(s.weather, now) ? 'moon_0.png' : 'sun_0.png')
   await sendImage(bridge, 12, 'radar', 'radar_0.png')
   await sendImage(bridge, 13, 'popimg', 'pop_0.png')
   await sendImage(bridge, 14, 'crimeimg', 'crime_0.png')
+  await sendImage(bridge, 4, 'egg', 'egg.png')
   // 起動シーケンス：下部枠に導入文をタイプ表示 → 完了後にクリア（原作の空テキスト枠に戻す）
   await typeIntro(bridge, L.intro)
   setBottom(bridge, ' ')

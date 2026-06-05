@@ -5,7 +5,7 @@ type AnimBridge = Parameters<typeof setBarFill>[0] & Parameters<typeof sendImage
 
 // ローテーションで動かす画像メーター（egg・曜日は静止）。weather は別枠で毎 image-tick 回転。
 const IMG = [
-  { id: 12, name: 'radar', count: 8, file: (i: number) => `radar_${i}.png` },
+  { id: 12, name: 'radar', count: 24, file: (i: number) => `radar_${i}.png` },
   { id: 13, name: 'popimg', count: 6, file: (i: number) => `pop_${i}.png` },
   { id: 14, name: 'crimeimg', count: 6, file: (i: number) => `crime_${i}.png` },
 ]
