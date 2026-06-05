@@ -38,7 +38,6 @@ export function setBarFill(bridge: Bridge, level: number): void {
 }
 
 export function delay(ms: number) { return new Promise<void>((r) => setTimeout(r, ms)) }
-export function setBubble(bridge: Bridge, text: string) { txt(bridge, 6, 'bubble', text ? `◀ ${text}` : ' ') }
 export function setBottom(bridge: Bridge, text: string) { txt(bridge, 7, 'bottom', text) }
 
 // ── レイアウトのグループ分け（起動アニメのスライド方向）──
@@ -72,7 +71,8 @@ const TEXTS = [reelLabel, dayLabelC, popLabel, crimeLabel, bottomBox]
 const IMAGES = [weatherImg, radarImg, popImg, crimeImg, barImg, eggImg]
 
 function buildPayload(off: Off, s: Settings, now: Date, bottomContent: string) {
-  const textObject = TEXTS.map((t) => {
+  const texts = TEXTS
+  const textObject = texts.map((t) => {
     const d = delta(t.containerID!, off)
     return new TextContainerProperty({
       ...t,
@@ -85,7 +85,7 @@ function buildPayload(off: Off, s: Settings, now: Date, bottomContent: string) {
     const d = delta(im.containerID!, off)
     return new ImageContainerProperty({ ...im, xPosition: im.xPosition! + d.dx, yPosition: im.yPosition! + d.dy })
   })
-  return { containerTotalNum: 11, textObject, imageObject }
+  return { containerTotalNum: texts.length + IMAGES.length, textObject, imageObject }
 }
 
 // rebuild は画像データをクリアするので、毎回すべての画像を送り直す必要がある。

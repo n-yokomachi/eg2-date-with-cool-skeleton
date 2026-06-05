@@ -1,10 +1,8 @@
-import type { Settings, Lang, WeatherMode } from '../settings'
+import type { Settings, Lang } from '../settings'
 import { UI } from '../i18n'
 
 export interface PhoneHandlers {
   onLanguage: (lang: Lang) => void
-  onDialogue: (on: boolean) => void
-  onWeather: (mode: WeatherMode) => void
 }
 
 export function mountPhoneUi(initial: Settings, h: PhoneHandlers): void {
@@ -23,40 +21,16 @@ export function mountPhoneUi(initial: Settings, h: PhoneHandlers): void {
             <button data-v="ja">日本語</button><button data-v="en">English</button>
           </div>
         </div>
-        <div class="dcs-row">
-          <span class="dcs-label">${t.dialogue}</span>
-          <div class="dcs-seg" id="dcs-dlg">
-            <button data-v="on">ON</button><button data-v="off">OFF</button>
-          </div>
-        </div>
-        <div class="dcs-row">
-          <span class="dcs-label">${t.weather}</span>
-          <div class="dcs-seg" id="dcs-wx">
-            <button data-v="auto">${t.weatherAuto}</button><button data-v="day">${t.weatherDay}</button><button data-v="night">${t.weatherNight}</button>
-          </div>
-        </div>
       </div>
     </div>`
   injectStyles()
   const langSeg = app.querySelector<HTMLDivElement>('#dcs-lang')!
-  const dlgSeg = app.querySelector<HTMLDivElement>('#dcs-dlg')!
-  const wxSeg = app.querySelector<HTMLDivElement>('#dcs-wx')!
   const mark = (seg: HTMLDivElement, v: string) =>
     seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === v))
   mark(langSeg, initial.language)
-  mark(dlgSeg, initial.dialogue ? 'on' : 'off')
-  mark(wxSeg, initial.weather)
   langSeg.addEventListener('click', (e) => {
     const b = (e.target as HTMLElement).closest('button'); if (!b) return
     const v = b.dataset.v as Lang; mark(langSeg, v); h.onLanguage(v)
-  })
-  dlgSeg.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest('button'); if (!b) return
-    const on = b.dataset.v === 'on'; mark(dlgSeg, on ? 'on' : 'off'); h.onDialogue(on)
-  })
-  wxSeg.addEventListener('click', (e) => {
-    const b = (e.target as HTMLElement).closest('button'); if (!b) return
-    const v = b.dataset.v as WeatherMode; mark(wxSeg, v); h.onWeather(v)
   })
 }
 
