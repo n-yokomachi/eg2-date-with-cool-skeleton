@@ -30,8 +30,8 @@ for i in range(BAR_FRAMES):
 # 犬は一定間隔(POP_PERIOD)で「ポン」と掃引の通過直後の位置に出て、すぐ消える（テンポ良く反復）。
 import random as _rnd
 _rnd.seed(7)
-RADAR_N = 16          # 1周のフレーム数
-TOTAL_RADAR = 48      # LCM(16,6)=48。掃引とポップ周期が綺麗にループ
+RADAR_N = 32          # 1周のフレーム数（多め＝回転が滑らか, 11.25°/frame）
+TOTAL_RADAR = 96      # 3周ぶん。POP_PERIOD と綺麗にループ
 RAD_R = 31
 RAD_C = 34
 # Annoying Dog のドット絵（原作レーダー画像から抽出・小さめ, X=白）。
@@ -60,8 +60,8 @@ def stamp_dog(d, ox, oy, bright):
             if c == 'X':
                 d.point((ox + xx, oy + yy), fill=bright)
 
-POP_PERIOD = 8   # 何フレームごとに犬がポンと出るか（テンポ）
-FADE_FRAMES = 6  # ポンと出た後ゆっくりフェードアウトして消える
+POP_PERIOD = 16  # 何フレームごとに犬がポンと出るか（テンポ）
+FADE_FRAMES = 10 # ポンと出た後ゆっくりフェードアウトして消える
 def lead_of(f):
     return (-(f % RADAR_N) * (360.0 / RADAR_N)) % 360   # 反時計回り
 for gi in range(TOTAL_RADAR):
@@ -138,7 +138,7 @@ for i in range(CRIME_FRAMES):
 
 # --- 天気アイコン: 太陽 / 三日月 (回転アニメ) ---
 # 原作のように回転させる。ベース画像を作って各フレームで回転させる。フレーム数を増やして滑らかに。
-WEATHER_FRAMES = 24
+WEATHER_FRAMES = 48
 def draw_sun(angle_deg):
     # くっきりした太陽: 中心の丸 + 8 本の三角光線（原作風のベタ塗り）。
     # フレームごとに角度を変えて直接描画する（ラスター回転だとボケ量が角度で変わり拡縮して見えるため）。
