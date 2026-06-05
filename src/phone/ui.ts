@@ -9,23 +9,24 @@ export function mountPhoneUi(initial: Settings, h: PhoneHandlers): void {
   const app = document.querySelector<HTMLDivElement>('#app')!
   app.innerHTML = `
     <div class="dcs-root">
-      <h1 class="dcs-title">Date with a Cool Skeleton</h1>
-      <p class="dcs-status">The date is showing on your glasses.</p>
-      <section class="dcs-card">
+      <header class="dcs-head">
+        <h1 class="dcs-title">Date with a Cool Skeleton</h1>
+        <p class="dcs-status">The date is showing on your glasses.</p>
+      </header>
+      <div class="dcs-card">
         <div class="dcs-row">
           <span class="dcs-label">Language</span>
           <div class="dcs-seg" id="dcs-lang">
             <button data-v="ja">日本語</button><button data-v="en">English</button>
           </div>
         </div>
-        <div class="dcs-sep"></div>
         <div class="dcs-row">
           <span class="dcs-label">Dialogue</span>
           <div class="dcs-seg" id="dcs-dlg">
             <button data-v="on">ON</button><button data-v="off">OFF</button>
           </div>
         </div>
-      </section>
+      </div>
     </div>`
   injectStyles()
   const langSeg = app.querySelector<HTMLDivElement>('#dcs-lang')!
@@ -45,35 +46,44 @@ export function mountPhoneUi(initial: Settings, h: PhoneHandlers): void {
 }
 
 // Even Hub のデザインシステム（公式カラートークン / タイポ）に準拠。
-// グラス緑(#3CFA44)は phone-side では使わない。アクセントはブランドイエロー #FEF991 のみ。
+// グラス緑(#3CFA44)は phone-side では使わない。アクセントはブランドイエロー #FEF991。
+// 角丸カード＋柔らかい影＋iOS風セグメント（トラック＋アクセントのピル）で程よい立体感。
 function injectStyles() {
   const css = `
   :root{
-    --color-text:#232323; --color-text-dim:#7B7B7B; --color-bg:#FFFFFF;
-    --color-surface:#EEEEEE; --color-input-bg:rgba(35,35,35,0.08); --color-accent:#FEF991;
+    --color-text:#232323; --color-text-dim:#7B7B7B; --color-bg:#F5F5F7;
+    --color-surface:#FFFFFF; --color-track:rgba(35,35,35,0.06); --color-accent:#FEF991;
+    --card-shadow:0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.04);
+    --card-border:1px solid rgba(0,0,0,0.04);
     color-scheme: light dark;
   }
   @media (prefers-color-scheme: dark){
     :root{
-      --color-text:#FFFFFF; --color-text-dim:#8A8A8A; --color-bg:#111111;
-      --color-surface:#1A1A1A; --color-input-bg:rgba(255,255,255,0.08); --color-accent:#FEF991;
+      --color-text:#FFFFFF; --color-text-dim:#8A8A8A; --color-bg:#0E0E0E;
+      --color-surface:#1C1C1E; --color-track:rgba(255,255,255,0.10); --color-accent:#FEF991;
+      --card-shadow:none; --card-border:1px solid rgba(255,255,255,0.07);
     }
   }
   html,body{margin:0;height:100%;background:var(--color-bg);color:var(--color-text);
-    font:400 16px/1.5 'FK Grotesk Neue','Source Han Sans',-apple-system,system-ui,'Hiragino Kaku Gothic ProN',sans-serif;
+    font:400 16px/1.5 'Noto Sans JP','Source Han Sans',-apple-system,system-ui,'Hiragino Kaku Gothic ProN',sans-serif;
     letter-spacing:-0.01em; -webkit-text-size-adjust:100%; touch-action:manipulation;}
   #app{display:block;height:100%}
-  .dcs-root{max-width:640px;margin:0 auto;padding:20px;box-sizing:border-box}
-  .dcs-title{margin:8px 0 4px;font-size:24px;font-weight:600;letter-spacing:-0.02em}
-  .dcs-status{margin:0 0 24px;font-size:13px;color:var(--color-text-dim)}
-  .dcs-card{background:var(--color-surface);border-radius:14px;padding:4px 16px}
-  .dcs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
-  .dcs-sep{height:1px;background:var(--color-input-bg)}
-  .dcs-label{font-size:16px}
-  .dcs-seg{display:flex;background:var(--color-input-bg);border-radius:10px;padding:3px}
+  .dcs-root{max-width:560px;margin:0 auto;padding:36px 20px;box-sizing:border-box}
+  .dcs-head{padding:0 4px;margin-bottom:24px}
+  .dcs-title{margin:0 0 6px;font-size:26px;font-weight:700;letter-spacing:-0.02em;line-height:1.2}
+  .dcs-status{margin:0;font-size:14px;color:var(--color-text-dim)}
+  /* 角丸カード（柔らかい影/枠で程よい立体感） */
+  .dcs-card{background:var(--color-surface);border-radius:18px;padding:0 18px;
+    box-shadow:var(--card-shadow);border:var(--card-border)}
+  .dcs-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+  .dcs-row + .dcs-row{border-top:1px solid var(--color-track)}
+  .dcs-label{font-size:16px;font-weight:500}
+  /* iOS風セグメント: トラック＋選択ピル */
+  .dcs-seg{display:inline-flex;background:var(--color-track);border-radius:11px;padding:3px}
   .dcs-seg button{font:inherit;font-size:15px;color:var(--color-text);background:transparent;border:0;
-    padding:7px 16px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  .dcs-seg button.on{background:var(--color-accent);color:#232323;font-weight:600}
+    padding:7px 16px;border-radius:9px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .15s}
+  .dcs-seg button.on{background:var(--color-accent);color:#232323;font-weight:600;
+    box-shadow:0 1px 2px rgba(0,0,0,0.12)}
   `
   const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s)
 }
