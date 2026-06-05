@@ -25,9 +25,11 @@ export function startAnim(bridge: AnimBridge, night: boolean, tickMs = 160): voi
   let dir = 1
   let imgCur = 0
   let weatherFrame = 0
+  let imgTick = 0
   let tick = 0
   const STEP = 0.05
   const MIN = 0.2 // 最小は20%まで（空にはしない）
+  const WEATHER_EVERY = 4 // image-tick 4 回ごとに 1 frame だけ回転（ゆっくり回す）
   const set = night ? (i: number) => `moon_${i}.png` : (i: number) => `sun_${i}.png`
   timer = setInterval(() => {
     // 進捗バー: 滑らかに上下（MIN..1.0 の範囲で往復）
@@ -36,14 +38,17 @@ export function startAnim(bridge: AnimBridge, night: boolean, tickMs = 160): voi
     setBarFill(bridge, level)
     // 画像更新は 2 tick ごと（image-tick）
     if (tick % 2 === 0) {
-      // 天気アイコンを 1 frame 回転
-      weatherFrame = (weatherFrame + 1) % WEATHER_FRAMES
-      void sendImage(bridge, 11, 'weather', set(weatherFrame))
+      // 天気アイコンは image-tick 数回に 1 度だけ回転（ゆっくり）
+      if (imgTick % WEATHER_EVERY === 0) {
+        weatherFrame = (weatherFrame + 1) % WEATHER_FRAMES
+        void sendImage(bridge, 11, 'weather', set(weatherFrame))
+      }
       // メーター類は round-robin で 1 枚ずつ
       const f = IMG[imgCur]
       phase[imgCur] = (phase[imgCur] + 1) % f.count
       void sendImage(bridge, f.id, f.name, f.file(phase[imgCur]))
       imgCur = (imgCur + 1) % IMG.length
+      imgTick++
     }
     tick++
   }, tickMs)
