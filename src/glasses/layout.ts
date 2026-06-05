@@ -25,7 +25,7 @@ export const bottomBox = new TextContainerProperty({ xPosition: 6, yPosition: 23
 // 画像（id: 11..14）— 最大4枚
 export const weatherImg = new ImageContainerProperty({ xPosition: 214, yPosition: 4, width: 34, height: 34, containerID: 11, containerName: 'weather' })
 export const radarImg = new ImageContainerProperty({ xPosition: 500, yPosition: 4, width: 68, height: 68, containerID: 12, containerName: 'radar' })
-export const popImg = new ImageContainerProperty({ xPosition: 10, yPosition: 100, width: 120, height: 56, containerID: 13, containerName: 'popimg' })
+export const popImg = new ImageContainerProperty({ xPosition: 10, yPosition: 100, width: 72, height: 58, containerID: 13, containerName: 'popimg' })
 export const crimeImg = new ImageContainerProperty({ xPosition: 488, yPosition: 168, width: 80, height: 60, containerID: 14, containerName: 'crimeimg' })
 
 export const MAIN_PAYLOAD = {

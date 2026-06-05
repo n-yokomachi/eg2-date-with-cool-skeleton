@@ -14,22 +14,21 @@ const WEATHER_FRAMES = 24
 let timer: ReturnType<typeof setInterval> | null = null
 
 // バーは毎 tick 細かく更新して滑らかに（テキスト＝軽量）。
-// 画像は BLE 帯域を食うので image-tick(2 tick ごと)で更新:
-//   - weather(太陽/三日月) を 1 frame 回転（原作のように回す）
-//   - radar/pop/crime は round-robin で 1 枚ずつ
+// 画像は image-tick(2 tick ごと)で更新:
+//   - radar/pop/crime は毎 image-tick まとめて 1 frame 進める（速め）
+//   - weather(太陽/三日月) は WEATHER_EVERY image-tick ごとに 1 frame だけ回転（遅め維持）
 // night: 天気アイコンが夜(三日月)か。tickMs/STEP は実機で調整可。
-export function startAnim(bridge: AnimBridge, night: boolean, tickMs = 160): void {
+export function startAnim(bridge: AnimBridge, night: boolean, tickMs = 140): void {
   stopAnim()
   const phase = IMG.map(() => 0)
   let level = 0.5
   let dir = 1
-  let imgCur = 0
   let weatherFrame = 0
   let imgTick = 0
   let tick = 0
   const STEP = 0.05
   const MIN = 0.2 // 最小は20%まで（空にはしない）
-  const WEATHER_EVERY = 1 // image-tick ごとに 1 frame 進める（24 frame で滑らか・約7.7秒/周）
+  const WEATHER_EVERY = 1 // image-tick ごとに 1 frame（24 frame・約6.7秒/周＝遅め）
   const set = night ? (i: number) => `moon_${i}.png` : (i: number) => `sun_${i}.png`
   timer = setInterval(() => {
     // 進捗バー: 滑らかに上下（MIN..1.0 の範囲で往復）
@@ -38,16 +37,16 @@ export function startAnim(bridge: AnimBridge, night: boolean, tickMs = 160): voi
     setBarFill(bridge, level)
     // 画像更新は 2 tick ごと（image-tick）
     if (tick % 2 === 0) {
-      // 天気アイコンは image-tick 数回に 1 度だけ回転（ゆっくり）
+      // メーター類(radar/pop/crime)は毎 image-tick まとめて進める（速め）
+      IMG.forEach((f, j) => {
+        phase[j] = (phase[j] + 1) % f.count
+        void sendImage(bridge, f.id, f.name, f.file(phase[j]))
+      })
+      // 天気アイコンは遅め（WEATHER_EVERY image-tick ごと）
       if (imgTick % WEATHER_EVERY === 0) {
         weatherFrame = (weatherFrame + 1) % WEATHER_FRAMES
         void sendImage(bridge, 11, 'weather', set(weatherFrame))
       }
-      // メーター類は round-robin で 1 枚ずつ
-      const f = IMG[imgCur]
-      phase[imgCur] = (phase[imgCur] + 1) % f.count
-      void sendImage(bridge, f.id, f.name, f.file(phase[imgCur]))
-      imgCur = (imgCur + 1) % IMG.length
       imgTick++
     }
     tick++
