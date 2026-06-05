@@ -27,32 +27,30 @@ for i in range(BAR_FRAMES):
     im.filename = f'barfill_{i}.png'; W(im)
 
 # --- レーダー: 円＋反時計回りの掃引(フェードする扇形の軌跡)＋Annoying Dog ---
-# 犬は掃引が通るたびに光って徐々に消える。24 frames で滑らかに回す。
-RADAR_N = 24
+# 犬は掃引が通るたびに光って徐々に消え、出現位置はサイクルごとにランダム。
+# RADAR_N=1周のフレーム数 / CYCLES=犬の位置違いのサイクル数 → 全 RADAR_N*CYCLES フレーム。
+import random as _rnd
+_rnd.seed(7)
+RADAR_N = 16   # 1周のフレーム数（少なめ＝周回が速い→犬の登場/消滅が頻繁）
+CYCLES = 6     # 犬の位置違いサイクル数
 RAD_R = 31
 RAD_C = 34
-# Annoying Dog のドット絵（原作レーダー画像から抽出, X=白）。耳=左上, 鼻=右, 脚4本。
+# Annoying Dog のドット絵（原作レーダー画像から抽出・小さめ, X=白）。
 DOG = [
-    ".X..XXXXX.X...........",
-    ".XXXXXXXXXX...........",
-    ".XXXXXXXXXXX..........",
-    ".XXXXXXXXXXX..........",
-    "XXXXXXXXXXXX..........",
-    "XXXXXXXXXXXXXXX.......",
-    "XXXXXXXXXXXXXXXXX.....",
-    "XXXXXXXXXXXXXXXXXXXXXX",
-    "XXXXXXXXXXXXXXXXXXXXXX",
-    "XXXXXXXXXXXXXXXXXXXXXX",
-    "XXXXXXXXXXXXXXXXXXXXXX",
-    "XXXXXXXXXXXXXXXXXXXXXX",
-    "XXXXXXXXXXXXXXXXXXXXXX",
-    "XXXXXXXXXXXXXXXXXXXXXX",
-    "XXXXXXXXXXXXXXXXXXXXXX",
-    ".XXXXXXXXXXXXXXXXXXXX.",
-    ".XXXXXXXXXXXXXXXXXXXX.",
-    ".XXX..XXX.....XX...XX.",
-    ".XXX..XXX.....XX...XX.",
-    ".X....X.......X....X..",
+    "...XXX.........",
+    ".XXXXXXX.......",
+    "XXXXXXXX.......",
+    "XXXXXXXXXX.....",
+    "XXXXXXXXXXXX...",
+    "XXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXX",
+    "XXXXXXXXXXXXXXX",
+    ".XXXXXXXXXXXXX.",
+    ".XX.XX....X..X.",
+    ".XX.XX....X..X.",
+    "....X........X.",
 ]
 DOG_W = len(DOG[0]); DOG_H = len(DOG)
 
@@ -63,24 +61,30 @@ def stamp_dog(d, ox, oy, bright):
             if c == 'X':
                 d.point((ox + xx, oy + yy), fill=bright)
 
-DOG_FRAME = 6          # 掃引が犬を通過するフレーム
-DOG_FADE = 7           # 何フレームかけて消えるか
-for i in range(RADAR_N):
-    im, d = new(68, 68)
-    lead = -i * (360.0 / RADAR_N)            # PIL角(時計回り正)を負で進める＝反時計回り
-    # 軌跡: 先頭(lead)が最も明るく、後ろ(角度が増える側)へフェード
-    TRAIL = 30
-    for t in range(TRAIL, -1, -1):           # 暗い方から描いて先頭を上に重ねる
-        a0 = lead + t * 3.5
-        b = int(200 * (1 - t / TRAIL))
-        if b <= 8: continue
-        d.pieslice([RAD_C - RAD_R, RAD_C - RAD_R, RAD_C + RAD_R, RAD_C + RAD_R], a0, a0 + 5, fill=b)
-    # Annoying Dog（中心やや上）。掃引通過後に光って消える。
-    since = (i - DOG_FRAME) % RADAR_N
-    dog_b = int(255 * max(0.0, 1 - since / DOG_FADE))
-    stamp_dog(d, RAD_C - DOG_W // 2, RAD_C - DOG_H // 2 - 4, dog_b)
-    d.ellipse([RAD_C - RAD_R, RAD_C - RAD_R, RAD_C + RAD_R, RAD_C + RAD_R], outline=255)  # 円枠は上から
-    im.filename = f'radar_{i}.png'; W(im)
+FADE_DEG = 130  # 掃引通過後この角度ぶん犬がフェード表示
+for cyc in range(CYCLES):
+    # このサイクルの犬の位置（円内のランダム・外寄りにして中心の掃引で隠れにくく）。
+    dr = _rnd.uniform(14, RAD_R - 9)
+    da = _rnd.uniform(0, 360)
+    dcx = RAD_C + dr * math.cos(math.radians(da))
+    dcy = RAD_C + dr * math.sin(math.radians(da))   # PIL座標(y下向き)
+    dog_phi = math.degrees(math.atan2(dcy - RAD_C, dcx - RAD_C)) % 360  # PIL角での犬の方角
+    for f in range(RADAR_N):
+        im, d = new(68, 68)
+        lead = (-f * (360.0 / RADAR_N)) % 360        # 反時計回り(PIL角を減らす)
+        # 軌跡: 先頭(lead)が最も明るく、後ろ(角度が増える側)へフェード
+        TRAIL = 30
+        for t in range(TRAIL, -1, -1):
+            a0 = lead + t * 3.5
+            b = int(200 * (1 - t / TRAIL))
+            if b <= 8: continue
+            d.pieslice([RAD_C - RAD_R, RAD_C - RAD_R, RAD_C + RAD_R, RAD_C + RAD_R], a0, a0 + 5, fill=b)
+        # 犬: 掃引が dog_phi を通過した後フェード表示
+        since = (dog_phi - lead) % 360
+        dog_b = int(255 * max(0.0, 1 - since / FADE_DEG))
+        stamp_dog(d, int(dcx - DOG_W / 2), int(dcy - DOG_H / 2), dog_b)
+        d.ellipse([RAD_C - RAD_R, RAD_C - RAD_R, RAD_C + RAD_R, RAD_C + RAD_R], outline=255)
+        im.filename = f'radar_{cyc * RADAR_N + f}.png'; W(im)
 
 # --- POPULATION 折れ線: 四辺の枠＋角ばった折れ線(カクカク)を横スクロール (6 frames) ---
 # 原作は曲線でない直線セグメントの山が連なるグラフ。枠は正方形寄り(原作≈1.3)。
@@ -104,19 +108,29 @@ for i in range(6):
     d.rectangle([0, 0, POP_W - 1, POP_H - 1], outline=255)  # 四辺の枠を線の上から
     im.filename = f'pop_{i}.png'; W(im)
 
-# --- CRIME ヒートマップ: 4つの拡散ブロブが脈動 (6 frames) ---
-def blob(d, cx, cy, r, peak):
-    for rr in range(r, 0, -1):
-        v = int(peak * (rr / r))
-        d.ellipse([cx - (r - rr), cy - (r - rr), cx + (r - rr), cy + (r - rr)], outline=max(v, 0))
-for i in range(6):
-    im, d = new(80, 60)
-    d.rectangle([0, 0, 79, 59], outline=255)
-    ph = 0.5 + 0.5 * math.sin(i / 6 * 2 * math.pi)
-    blob(d, 26, 20, 12, int(80 + 120 * ph))
-    blob(d, 56, 18, 10, int(120 + 100 * (1 - ph)))
-    blob(d, 30, 44, 9,  int(100 + 100 * ph))
-    blob(d, 58, 42, 13, int(140 + 110 * (1 - ph)))
+# --- CRIME ヒートマップ: 正方形寄りの枠＋ダイヤ型のブロブ4つ(中心が明るい勾配)がブルブル振動 ---
+CR_W, CR_H = 62, 60
+def diamond(px, cx, cy, R, peak):
+    # 画素単位でマンハッタン距離による滑らかな勾配（中心=peak, 縁=0）。重なりは最大値。
+    for yy in range(cy - R, cy + R + 1):
+        if yy < 0 or yy >= CR_H: continue
+        for xx in range(cx - R, cx + R + 1):
+            if xx < 0 or xx >= CR_W: continue
+            md = abs(xx - cx) + abs(yy - cy)
+            if md <= R:
+                v = int(peak * (1 - md / R))
+                if v > px[xx, yy]: px[xx, yy] = v
+CRIME_FRAMES = 8
+CRIME_BASE = [(18, 19, 11), (45, 17, 9), (18, 42, 9), (45, 44, 12)]  # (x, y, R)
+for i in range(CRIME_FRAMES):
+    im, d = new(CR_W, CR_H)
+    px = im.load()
+    for (bx, by, br) in CRIME_BASE:
+        jx = _rnd.randint(-3, 3); jy = _rnd.randint(-3, 3)        # ブルブル(位置)
+        rr = max(4, br + _rnd.randint(-2, 2))                     # ブルブル(サイズ)
+        peak = _rnd.randint(190, 250)                            # ブルブル(明るさ)
+        diamond(px, bx + jx, by + jy, rr, peak)
+    d.rectangle([0, 0, CR_W - 1, CR_H - 1], outline=255)          # 枠は上から
     im.filename = f'crime_{i}.png'; W(im)
 
 # --- 天気アイコン: 太陽 / 三日月 (回転アニメ) ---

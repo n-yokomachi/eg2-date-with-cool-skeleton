@@ -5,9 +5,10 @@ type AnimBridge = Parameters<typeof setBarFill>[0] & Parameters<typeof sendImage
 
 // ローテーションで動かす画像メーター（egg・曜日は静止）。weather は別枠で毎 image-tick 回転。
 const IMG = [
-  { id: 12, name: 'radar', count: 24, file: (i: number) => `radar_${i}.png` },
-  { id: 13, name: 'popimg', count: 6, file: (i: number) => `pop_${i}.png` },
-  { id: 14, name: 'crimeimg', count: 6, file: (i: number) => `crime_${i}.png` },
+  // radar: 16frame/周 × 6サイクル(犬の位置違い)=96。step2 で速めに回す。
+  { id: 12, name: 'radar', count: 96, step: 2, file: (i: number) => `radar_${i}.png` },
+  { id: 13, name: 'popimg', count: 6, step: 1, file: (i: number) => `pop_${i}.png` },
+  { id: 14, name: 'crimeimg', count: 8, step: 1, file: (i: number) => `crime_${i}.png` },
 ]
 const WEATHER_FRAMES = 24
 
@@ -39,7 +40,7 @@ export function startAnim(bridge: AnimBridge, night: boolean, tickMs = 140): voi
     if (tick % 2 === 0) {
       // メーター類(radar/pop/crime)は毎 image-tick まとめて進める（速め）
       IMG.forEach((f, j) => {
-        phase[j] = (phase[j] + 1) % f.count
+        phase[j] = (phase[j] + (f.step ?? 1)) % f.count
         void sendImage(bridge, f.id, f.name, f.file(phase[j]))
       })
       // 天気アイコンは遅め（WEATHER_EVERY image-tick ごと）

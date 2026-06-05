@@ -17,19 +17,21 @@ export const barImg = new ImageContainerProperty({ xPosition: 32, yPosition: 36,
 // y=7: 天気アイコン(weather y4 h34, 中心≈20.5)と縦中心を合わせる（曜日が少し下がる）。
 export const dayLabelC = new TextContainerProperty({ xPosition: 250, yPosition: 7, width: 120, height: 30, borderWidth: 0, paddingLength: 0, containerID: 2, containerName: 'day', isEventCapture: 0, content: '' })
 export const popLabel = new TextContainerProperty({ xPosition: 6, yPosition: 68, width: 180, height: 30, borderWidth: 0, paddingLength: 0, containerID: 3, containerName: 'pop', isEventCapture: 0, content: '' })
-export const crimeLabel = new TextContainerProperty({ xPosition: 372, yPosition: 170, width: 110, height: 30, borderWidth: 0, paddingLength: 0, containerID: 5, containerName: 'crime', isEventCapture: 0, content: '' })
-// 下部テキスト枠（導入/ナレーション）— イベントキャプチャはここだけ（退出用）
-export const bottomBox = new TextContainerProperty({ xPosition: 6, yPosition: 232, width: 564, height: 52, borderWidth: 1, borderColor: 15, borderRadius: 0, paddingLength: 6, containerID: 7, containerName: 'bottom', isEventCapture: 1, content: '' })
+// 日本語は「はんざい／りつ」の2行。右寄せ(箱に寄せる)＆下寄せにするため、幅を文字幅程度にし下側に配置。
+// 右寄せ: 文字列側に全角空白を入れて行を右に寄せる（コンテナは左/上揃えのため）。
+export const crimeLabel = new TextContainerProperty({ xPosition: 400, yPosition: 173, width: 104, height: 56, borderWidth: 0, paddingLength: 0, containerID: 5, containerName: 'crime', isEventCapture: 0, content: '' })
+// 下部テキスト枠（導入/ナレーション）— イベントキャプチャはここだけ（退出用）。枠線太め。
+export const bottomBox = new TextContainerProperty({ xPosition: 6, yPosition: 232, width: 564, height: 52, borderWidth: 3, borderColor: 15, borderRadius: 0, paddingLength: 6, containerID: 7, containerName: 'bottom', isEventCapture: 1, content: '' })
 
 // 画像
 export const weatherImg = new ImageContainerProperty({ xPosition: 214, yPosition: 4, width: 34, height: 34, containerID: 11, containerName: 'weather' })
-// レーダー: 原作に合わせ少し左・少し下へ。
-export const radarImg = new ImageContainerProperty({ xPosition: 466, yPosition: 28, width: 68, height: 68, containerID: 12, containerName: 'radar' })
+// レーダー: もっと左・少し上へ。
+export const radarImg = new ImageContainerProperty({ xPosition: 438, yPosition: 18, width: 68, height: 68, containerID: 12, containerName: 'radar' })
 export const popImg = new ImageContainerProperty({ xPosition: 10, yPosition: 100, width: 72, height: 58, containerID: 13, containerName: 'popimg' })
-export const crimeImg = new ImageContainerProperty({ xPosition: 488, yPosition: 168, width: 80, height: 60, containerID: 14, containerName: 'crimeimg' })
-// EGG: 原作から抽出した「EGG」文字＋卵アイコンのスプライト(egg.png 44x60)。
-// 右端をじんこうグラフ枠の右端(x82)に合わせる→ x=82-44=38。少し下げる。
-export const eggImg = new ImageContainerProperty({ xPosition: 38, yPosition: 170, width: 44, height: 60, containerID: 4, containerName: 'egg' })
+// CRIME ヒートマップ: 正方形寄り(62x60)。
+export const crimeImg = new ImageContainerProperty({ xPosition: 504, yPosition: 170, width: 62, height: 60, containerID: 14, containerName: 'crimeimg' })
+// EGG: 原作抽出スプライト(egg.png 22x30, 約1/2サイズ)。右端をグラフ枠右端(x82)に→x=60。少し下げる。
+export const eggImg = new ImageContainerProperty({ xPosition: 60, yPosition: 182, width: 22, height: 30, containerID: 4, containerName: 'egg' })
 
 export const MAIN_PAYLOAD = {
   containerTotalNum: 11,

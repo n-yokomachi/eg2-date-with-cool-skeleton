@@ -17,7 +17,7 @@ export const STRINGS: Record<Lang, Strings> = {
     egg: 'EGG',
     crime: 'CRIME',
     dayNames: ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'],
-    intro: ['* DATING START!', '* HERE WE ARE!! ON OUR DATE!!'],
+    intro: ['DATING START!'],
     comments: [
       'HERE WE ARE!! ON OUR DATE!!',
       'NYEH HEH HEH!! WHAT A FINE DATE!',
@@ -37,9 +37,9 @@ export const STRINGS: Record<Lang, Strings> = {
     reelItIn: 'つりあげろ！',
     population: 'じんこう',
     egg: 'EGG',
-    crime: 'はんざいりつ',
+    crime: 'はんざい\n　　りつ',
     dayNames: ['日', '月', '火', '水', '木', '金', '土'],
-    intro: ['＊ DATING START!', '＊ きさまとデートするぞッ！'],
+    intro: ['DATE START!'],
     comments: [
       'きさまとデートするぞッ！',
       'フハハ！ なんといいデートだ！',
@@ -57,8 +57,10 @@ export const STRINGS: Record<Lang, Strings> = {
   },
 }
 
-export function dayLabel(lang: Lang, date: Date): string {
-  return STRINGS[lang].dayNames[date.getDay()]
+// 曜日は原作に合わせ言語に関わらず常に英語表記。
+const DAY_EN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
+export function dayLabel(_lang: Lang, date: Date): string {
+  return DAY_EN[date.getDay()]
 }
 
 export function isNight(date: Date): boolean {
