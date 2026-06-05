@@ -14,9 +14,9 @@ def new(w, h):
 
 # --- REEL IT IN! バー: 枠＋フィル(画像) ---
 # 原作のようにフィルが枠の内側いっぱい(上下に隙間なし)になるよう画像で描く。
-# level=0.20..1.00 を 0.05 刻みの17フレームで出す（アニメの level 刻みと一致）。
+# level=0.20..1.00 を 0.025 刻みの33フレームで出す（細かい＝より滑らか。アニメの level 刻みと一致）。
 BAR_W, BAR_H = 104, 20
-BAR_MIN, BAR_STEP, BAR_FRAMES = 0.20, 0.05, 17
+BAR_MIN, BAR_STEP, BAR_FRAMES = 0.20, 0.025, 33
 for i in range(BAR_FRAMES):
     level = BAR_MIN + i * BAR_STEP
     im, d = new(BAR_W, BAR_H)
@@ -123,7 +123,7 @@ def diamond(px, cx, cy, R, peak):
             if md <= R:
                 v = int(peak * (1 - md / R))
                 if v > px[xx, yy]: px[xx, yy] = v
-CRIME_FRAMES = 8
+CRIME_FRAMES = 12   # 多め＝拡大縮小が滑らか
 # (x, y, baseR, phase) — 原作に倣い不揃いに散らす（左上=中, 右上=小で高め, 左下=小, 右下=大）。
 # 位置は固定でサイズだけ拡大縮小を繰り返す（scale 脈動）。
 CRIME_BASE = [(19, 19, 9, 0.0), (46, 12, 6, 1.7), (16, 39, 5, 3.1), (40, 42, 11, 4.6)]

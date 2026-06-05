@@ -27,8 +27,8 @@ const txt = (bridge: Bridge, id: number, name: string, content: string) =>
 
 // 進捗バー: 枠＋フィルを画像(barImg id8)で表示。barfill_0..16 = level 0.20..1.00。
 export const BAR_MIN = 0.2
-const BAR_STEP = 0.05
-const BAR_FRAMES = 17
+const BAR_STEP = 0.025
+const BAR_FRAMES = 33
 function barFrame(level: number): number {
   const idx = Math.round((level - BAR_MIN) / BAR_STEP)
   return Math.max(0, Math.min(BAR_FRAMES - 1, idx))

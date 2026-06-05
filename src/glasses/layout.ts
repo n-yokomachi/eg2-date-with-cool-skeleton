@@ -19,7 +19,7 @@ export const dayLabelC = new TextContainerProperty({ xPosition: 286, yPosition: 
 export const popLabel = new TextContainerProperty({ xPosition: 6, yPosition: 68, width: 180, height: 30, borderWidth: 0, paddingLength: 0, containerID: 3, containerName: 'pop', isEventCapture: 0, content: '' })
 // 日本語は「はんざい／りつ」の2行。右寄せ(箱に寄せる)＆下寄せにするため、幅を文字幅程度にし下側に配置。
 // 右寄せ: 文字列側に全角空白を入れて行を右に寄せる（コンテナは左/上揃えのため）。
-export const crimeLabel = new TextContainerProperty({ xPosition: 400, yPosition: 173, width: 104, height: 56, borderWidth: 0, paddingLength: 0, containerID: 5, containerName: 'crime', isEventCapture: 0, content: '' })
+export const crimeLabel = new TextContainerProperty({ xPosition: 410, yPosition: 173, width: 104, height: 56, borderWidth: 0, paddingLength: 0, containerID: 5, containerName: 'crime', isEventCapture: 0, content: '' })
 // 下部テキスト枠（導入/ナレーション）— イベントキャプチャはここだけ（退出用）。枠線太め。
 export const bottomBox = new TextContainerProperty({ xPosition: 6, yPosition: 232, width: 564, height: 52, borderWidth: 3, borderColor: 15, borderRadius: 0, paddingLength: 6, containerID: 7, containerName: 'bottom', isEventCapture: 1, content: '' })
 
@@ -29,8 +29,8 @@ export const weatherImg = new ImageContainerProperty({ xPosition: 246, yPosition
 // レーダー: 左寄り。円の上端が曜日(FRI)の上端(≈y13)あたりに来るよう y10。
 export const radarImg = new ImageContainerProperty({ xPosition: 438, yPosition: 10, width: 68, height: 68, containerID: 12, containerName: 'radar' })
 export const popImg = new ImageContainerProperty({ xPosition: 10, yPosition: 100, width: 72, height: 58, containerID: 13, containerName: 'popimg' })
-// CRIME ヒートマップ: 正方形寄り(62x60)。
-export const crimeImg = new ImageContainerProperty({ xPosition: 504, yPosition: 170, width: 62, height: 60, containerID: 14, containerName: 'crimeimg' })
+// CRIME ヒートマップ: 正方形寄り(62x60)。画面右端寄りへ。
+export const crimeImg = new ImageContainerProperty({ xPosition: 512, yPosition: 170, width: 62, height: 60, containerID: 14, containerName: 'crimeimg' })
 // EGG: 原作抽出スプライト(egg.png 22x30, 約1/2サイズ)。右端をグラフ枠右端(x82)に→x=60。少し下げる。
 export const eggImg = new ImageContainerProperty({ xPosition: 60, yPosition: 182, width: 22, height: 30, containerID: 4, containerName: 'egg' })
 
