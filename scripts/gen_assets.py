@@ -61,18 +61,29 @@ for i in range(6):
 # 原作のように回転させる。ベース画像を作って各フレームで回転させる。フレーム数を増やして滑らかに。
 WEATHER_FRAMES = 24
 def base_sun():
+    # くっきりした太陽: 中心の丸 + 8 本の三角光線（原作風のシンプルでベタ塗り）
     im, d = new(34, 34)
-    d.ellipse([11, 11, 23, 23], fill=230)         # 中心の円
-    for a in range(0, 360, 45):                    # 8 本の光線（長短交互で回転が見えるように）
-        ln = 15 if (a // 45) % 2 == 0 else 11
-        x = 17 + int(ln * math.cos(math.radians(a))); y = 17 + int(ln * math.sin(math.radians(a)))
-        d.line([17, 17, x, y], fill=230, width=2)
+    cx, cy = 17, 17
+    core = 6.5    # 中心円の半径
+    tip = 15.5    # 光線の先端半径
+    base_r = 8.0  # 光線の根本半径
+    half = 3.0    # 光線根本の半幅
+    for k in range(8):
+        a = math.radians(k * 45)
+        pa = a + math.pi / 2
+        t = (cx + tip * math.cos(a), cy + tip * math.sin(a))
+        bx, by = cx + base_r * math.cos(a), cy + base_r * math.sin(a)
+        b1 = (bx + half * math.cos(pa), by + half * math.sin(pa))
+        b2 = (bx - half * math.cos(pa), by - half * math.sin(pa))
+        d.polygon([t, b1, b2], fill=230)
+    d.ellipse([cx - core, cy - core, cx + core, cy + core], fill=230)
     return im
 
 def base_moon():
+    # くっきりした三日月: 大きな円から少し右にずらした円をくり抜く
     im, d = new(34, 34)
-    d.ellipse([6, 4, 30, 28], fill=230)
-    d.ellipse([12, 2, 34, 26], fill=0)            # 欠けで三日月
+    d.ellipse([5, 5, 29, 29], fill=230)           # 中心の満月
+    d.ellipse([11, 2, 35, 26], fill=0)            # 右上をくり抜いて三日月
     return im
 
 # 太陽: 長短光線の周期は 90°。WEATHER_FRAMES で 90° 回せば滑らかに回り continuous にループ。
